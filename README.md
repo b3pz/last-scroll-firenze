@@ -2,6 +2,8 @@
 
 Avventura narrativa web in italiano. Alla vigilia di Natale Lapo alterna il feed social alla scoperta della città.
 
+[Gioca alla demo](https://b3pz.github.io/last-scroll-firenze/)
+
 ## Prova locale
 
 Serve Node.js 20 o successivo, senza dipendenze esterne.
