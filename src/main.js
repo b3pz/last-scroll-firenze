@@ -1,5 +1,5 @@
-import {createWorld} from './world.js';
-import {story,chapters,getEnding} from './story.js';
+import {createWorld} from './world.js?v=2';
+import {story,chapters,getEnding} from './story.js?v=2';
 const posts=[
  ['@firenze.luci','Firenze sotto le luci','Una notte da ricordare.','firenze'],
  ['@insieme.ora','Una cena per tutti','Una raccolta per chi trascorre il Natale da solo.','casa'],
