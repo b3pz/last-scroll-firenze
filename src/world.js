@@ -2,7 +2,7 @@
 export function createWorld(canvas, markers, scene, onAction, camera, customPoints) {
  const ctx=canvas.getContext('2d');
  const images={};
- for(const [key,file] of Object.entries({casa:'casa',street:'firenze',woman:'signora'})){
+ for(const [key,file] of Object.entries({casa:'casa',street:'firenze',woman:'signora',nico:'characters/nico'})){
   const image=new Image(); image.src='/assets/'+file+'.png'; images[key]=image;
  }
  let frame,alive=true,drag=null,last=0;
@@ -53,6 +53,10 @@ export function createWorld(canvas, markers, scene, onAction, camera, customPoin
     ctx.fillStyle='#10141d55';ctx.beginPath();ctx.ellipse(px,py,sw*.31,sh*.025,0,0,Math.PI*2);ctx.fill();
     const sway=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(t*.0016)*sw*.006;
     ctx.drawImage(images.woman,px-sw/2+sway,py-sh,sw,sh);
+    if(images.nico.complete&&images.nico.naturalWidth){
+     const nh=bh*.43,nw=nh*images.nico.naturalWidth/images.nico.naturalHeight;
+     ctx.drawImage(images.nico,x+bw*.70-nw/2,y+bh*.86-nh,nw,nh);
+    }
    }
    points.forEach((p,i)=>{
     const px=x+bw*p.x,py=y+bh*p.y;

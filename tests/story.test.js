@@ -14,3 +14,8 @@ assert.equal(getEnding([],'endingCall').title,'Arrivo');
 assert.equal(getEnding([],'endingStreet').title,'Una mano');
 assert.equal(getEnding([],'endingFeed').title,'Ancora un video');
 console.log('OK: '+reachable.size+' scene raggiungibili e 4 finali verificati.');
+import {access} from 'node:fs/promises';
+import {assets,sceneArt} from '../src/assets.js';
+for(const a of assets)await access(new URL('../public'+a.path,import.meta.url));
+for(const file of Object.values(sceneArt))await access(new URL('../public/assets/'+file,import.meta.url));
+console.log('OK: '+assets.length+' asset presenti.');

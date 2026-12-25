@@ -33,3 +33,7 @@ Cinque capitoli, 26 scene e quattro esiti narrativi. La durata dipende dal ritmo
 ## Pubblicazione
 
 Il workflow GitHub Pages compila e pubblica il sito da `main` con GitHub Actions.
+
+## Archivio visivo
+
+Dalla schermata iniziale apri **Galleria asset** per esaminare personaggi, oggetti, fotografie e scenari. Il catalogo è in `src/assets.js`. Le immagini trasparenti sono in `public/assets/characters/` e `public/assets/objects/`. I ritratti compaiono anche nelle scene narrative.
