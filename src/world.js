@@ -51,7 +51,8 @@ export function createWorld(canvas, markers, scene, onAction, camera, customPoin
     const sh=bh*.56,sw=sh*images.woman.naturalWidth/images.woman.naturalHeight;
     const px=x+bw*.40,py=y+bh*.90;
     ctx.fillStyle='#10141d55';ctx.beginPath();ctx.ellipse(px,py,sw*.31,sh*.025,0,0,Math.PI*2);ctx.fill();
-    ctx.drawImage(images.woman,px-sw/2,py-sh,sw,sh);
+    const sway=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(t*.0016)*sw*.006;
+    ctx.drawImage(images.woman,px-sw/2+sway,py-sh,sw,sh);
    }
    points.forEach((p,i)=>{
     const px=x+bw*p.x,py=y+bh*p.y;

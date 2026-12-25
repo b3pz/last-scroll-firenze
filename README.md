@@ -20,7 +20,7 @@ Segui le scelte nella storia. Nei momenti esplorabili trascina per orientare la 
 
 ## Contenuti
 
-Cinque capitoli, 26 scene e quattro esiti narrativi. La durata dipende dal ritmo di lettura e dall’esplorazione. Gli scenari sono illustrazioni 2D con panoramica e sprite. Animazioni dei personaggi, audio e ambienti 3D percorribili restano da sviluppare.
+Cinque capitoli, 26 scene e quattro esiti narrativi. La durata dipende dal ritmo di lettura e dall’esplorazione. Gli scenari sono illustrazioni 2D con panoramica e sprite. Audio ambientale sintetizzato localmente, attivabile dal comando Suono, con volume regolabile. Animazioni articolate dei personaggi e ambienti 3D percorribili restano da sviluppare.
 
 ## Struttura
 
