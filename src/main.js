@@ -1,8 +1,8 @@
-import {posts,phoneMarkup} from './phone.js?v=5';
-import {createWorld} from './world.js?v=5';
-import {story,chapters,getEnding} from './story.js?v=5';
-import {createAudio} from './audio.js?v=5';
-import {assets,sceneArt} from './assets.js?v=5';
+import {posts,phoneMarkup} from './phone.js?v=6';
+import {createWorld} from './world.js?v=6';
+import {story,chapters,getEnding} from './story.js?v=6';
+import {createAudio} from './audio.js?v=6';
+import {assets,sceneArt} from './assets.js?v=6';
 const sound=createAudio();
 const key='ultimo-scroll-v2';
 const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],visited:[],previous:''});
@@ -56,11 +56,11 @@ function render(){
  if(mode==='world'){
   root.innerHTML=`<main class="world"><canvas aria-label="Scena illustrata esplorabile"></canvas><div class="markers"></div>
   <div class="topbar"><div><small>${chapters[n.chapter]}</small><strong>${n.location}</strong></div><div class="controls"><button data-act="phone">▣ Telefono</button><button data-act="backStory">Torna alla storia</button></div></div>
-  <div class="bottom"><p>Trascina per guardarti intorno · Tocca i punti</p><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
-  world=createWorld(root.querySelector('canvas'),root.querySelector('.markers'),n.world||'casa',id=>{detail=id;render();},camera,n.explore);
+  <div class="bottom"><p>Avanza o arretra per avvicinarti · Trascina per guardarti intorno</p><div class="distance" aria-label="Posizione nella scena">Distanza <progress max="1" value="${camera.distance}"></progress></div><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
+  world=createWorld(root.querySelector('canvas'),root.querySelector('.markers'),n.world||n.place||'casa',id=>{detail=id;render();},camera,n.explore);
   if(detail){
    const el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');
-   el.innerHTML=`<section class="panel"><small>OSSERVA</small><h2>${n.explore.find(p=>p[0]===detail)?.[3]||''}</h2><p>${n.details[detail]||''}</p><div class="choices">${detail==='nico'?'<button data-act="meetNico">Parla con Nico</button>':detail==='arance'?'<button data-act="meetTeresa">Parla con Teresa</button>':''}<button data-act="closeDetail">Continua a guardare</button></div></section>`;root.append(el);
+   el.innerHTML=`<section class="panel"><small>OSSERVA</small><h2>${(n.explore||[]).find(p=>p[0]===detail)?.[3]||''}</h2><p>${n.details?.[detail]||''}</p><div class="choices">${detail==='nico'?'<button data-act="meetNico">Parla con Nico</button>':detail==='arance'?'<button data-act="meetTeresa">Parla con Teresa</button>':''}<button data-act="closeDetail">Continua a guardare</button></div></section>`;root.append(el);
   }
   mountPhone();return;
  }
@@ -76,7 +76,7 @@ function render(){
  <section class="narration ${feed?'with-feed':''}">
  ${feed?`<div class="feedcard"><div class="feedimage" style="background-image:url('/assets/feed/${game.index%2===0?'ponte':'tavola'}.jpg')"></div><div><small>${feed[0]}</small><h3>${feed[1]}</h3><p>${feed[2]}</p><div class="choices"><button data-act="like" aria-label="Mi piace">${game.likes.includes(game.index)?'♥':'♡'}</button><button data-act="scroll">Scorri ↑</button></div></div></div>`:''}
  <small>${n.speaker}</small><h1>${n.title}</h1><p>${n.text}</p>
- <div class="choices">${n.explore?'<button class="secondary" data-act="explore">Esplora la scena</button>':''}
+ <div class="choices">${'<button class="secondary" data-act="explore">Muoviti nella scena ↑↓</button>'}
  ${n.choices.map((c,i)=>`<button data-choice="${i}">${c.label}</button>`).join('')}</div>
  </section>
  <nav class="storynav"><button data-act="rewind" ${game.trail.length?'':'disabled'}>← Scelta precedente</button><div class="choices"><button data-act="sound">♫ Suono ${sound.enabled?'· attivo':'· off'}</button><button data-act="home">Menu</button></div></nav>
@@ -107,11 +107,11 @@ function action(a){
  if(a==='closeSound'){root.querySelector('.modal')?.remove();render();return;}
  if(a==='toggleSound'){sound.toggle().then(()=>{root.querySelector('.modal')?.remove();soundPanel();});return;}
  sound.cue(a==='scroll'?'scroll':'tap');
- if(['forward','back','left','right'].includes(a)){world?.control(a);return;}
+ if(['forward','back','left','right'].includes(a)){world?.control(a);const meter=root.querySelector('.distance progress');if(meter)meter.value=camera.distance;return;}
  if(a==='start'||a==='restart'){phoneOpen=false;game=fresh();mode='story';resetCamera();save();}
  else if(a==='resume'&&saved){game=structuredClone(saved);mode='story';}
  else if(a==='home'){mode='intro';}
- else if(a==='explore'){mode='world';resetCamera();}
+ else if(a==='explore'){mode='world';resetCamera();detail='';}
  else if(a==='backStory'){mode='story';detail='';}
  else if(a==='closeDetail'){detail='';}
  else if(a==='scroll'){game.index=(game.index+1)%posts.length;save();}

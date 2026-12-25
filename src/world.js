@@ -2,15 +2,13 @@
 export function createWorld(canvas, markers, scene, onAction, camera, customPoints) {
  const ctx=canvas.getContext('2d');
  const images={};
- for(const [key,file] of Object.entries({casa:'casa',street:'firenze',woman:'signora',nico:'characters/nico'})){
+ for(const [key,file] of Object.entries({casa:'casa',street:'firenze',firenze:'firenze',ricordo:'ricordo',futuro:'futuro',woman:'signora',nico:'characters/nico'})){
   const image=new Image(); image.src='/assets/'+file+'.png'; images[key]=image;
  }
  let frame,alive=true,drag=null,last=0;
  const keys=new Set();
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- const points=customPoints?.map(([id,x,y,label])=>({id,x,y,label})) || (scene==='casa'
-  ? [{id:'memory',x:.33,y:.48,label:'Foto di famiglia'},{id:'exit',x:.12,y:.65,label:'Esci in strada'}]
-  : [{id:'woman',x:.40,y:.83,label:'Avvicinati alla donna'},{id:'river',x:.77,y:.55,label:'Guarda il fiume'}]);
+ const points=(customPoints||[]).map(([id,x,y,label])=>({id,x,y,label}));
  markers.innerHTML='';
  const buttons=points.map(p=>{
   const b=document.createElement('button');b.className='marker';b.textContent=p.label;
@@ -41,13 +39,14 @@ export function createWorld(canvas, markers, scene, onAction, camera, customPoin
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#132031';ctx.fillRect(0,0,w,h);
-  const bg=images[scene];
+  const bg=images[scene]||images.casa;
+  const meter=document.querySelector('.distance progress');if(meter)meter.value=camera.distance;
   if(bg.complete&&bg.naturalWidth&&w&&h){
-   const scale=Math.max(w/bg.naturalWidth,h/bg.naturalHeight)*(1+camera.distance*.65);
+   const scale=Math.max(w/bg.naturalWidth,h/bg.naturalHeight)*(1+camera.distance*1.1);
    const bw=bg.naturalWidth*scale,bh=bg.naturalHeight*scale;
    const x=-(bw-w)*(camera.turn+1)/2,y=-(bh-h)*(camera.pitch+1)/2;
    ctx.drawImage(bg,x,y,bw,bh);
-   if(scene==='street'&&images.woman.complete&&images.woman.naturalWidth){
+   if((scene==='street'||scene==='firenze')&&images.woman.complete&&images.woman.naturalWidth){
     const sh=bh*.56,sw=sh*images.woman.naturalWidth/images.woman.naturalHeight;
     const px=x+bw*.40,py=y+bh*.90;
     ctx.fillStyle='#10141d55';ctx.beginPath();ctx.ellipse(px,py,sw*.31,sh*.025,0,0,Math.PI*2);ctx.fill();
@@ -63,7 +62,7 @@ export function createWorld(canvas, markers, scene, onAction, camera, customPoin
     const b=buttons[i];b.style.left=px+'px';b.style.top=py+'px';
     b.hidden=px<32||px>w-32||py<110||py>h-100;
    });
-   if(scene==='street'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if((scene==='street'||scene==='firenze')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     ctx.fillStyle='#fff9';
     for(let i=0;i<42;i++){
      const px=((i*137.51+t*.009*(1+i%3))%(w+20))-10;
@@ -76,7 +75,7 @@ export function createWorld(canvas, markers, scene, onAction, camera, customPoin
  }
  frame=requestAnimationFrame(draw);
  return {
-  control(key){if(key==='forward')step(.18);if(key==='back')step(-.18);if(key==='left')move(-.3,0);if(key==='right')move(.3,0);},
+  control(key){if(key==='forward')step(.20);if(key==='back')step(-.20);if(key==='left')move(-.3,0);if(key==='right')move(.3,0);},
   destroy(){alive=false;cancelAnimationFrame(frame);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);}
  };
 }

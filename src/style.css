@@ -23,3 +23,7 @@
 .story{background-attachment:scroll}.narration{position:relative;background:linear-gradient(90deg,#101722eb,#101722a8);border-radius:16px;margin-left:clamp(12px,3vw,48px);width:min(850px,calc(100% - 24px))}
 .storynav{margin-top:10px}.story .chapter{flex-shrink:0}
 @media(max-width:600px){.narration{margin-left:10px;width:calc(100% - 20px)}.chapter strong{font-size:18px}.phone-trigger{font-size:13px}.storynav{padding-left:12px;padding-right:12px}}
+.distance{display:flex;align-items:center;gap:8px;font-size:12px;color:#ffe3b5;margin-bottom:8px}
+.distance progress{width:100px;height:7px;accent-color:#e8bc78}
+.world .controls button{min-height:44px}
+@media(max-width:600px){.topbar{align-items:flex-start;gap:6px}.topbar .controls{justify-content:flex-end}.topbar button{font-size:12px;padding:8px}.world .bottom .controls{gap:6px}}
