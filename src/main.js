@@ -21,6 +21,7 @@ function go(to,flags=[]){
  sound.cue('chapter');game.previous=game.node;game.node=to;game.flags=[...new Set([...game.flags,...flags])];
  mode='story';detail='';phoneOpen=false;resetCamera();save();render();
  if(to==='feed'||to==='streetfeed')openPhone('feed');
+ if(to==='message')openPhone('chat');
 }
 function openPhone(view='feed'){
  phoneReturn=document.activeElement;phoneOpen=true;phoneView=view;render();
