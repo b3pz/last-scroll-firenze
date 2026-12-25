@@ -6,3 +6,20 @@
 .stage-art{position:absolute;z-index:0;right:5%;top:10%;height:48%;max-width:43%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 18px #090e1677)}.stage-art.object-art{height:27%;top:19%;right:10%}
 .gallery{height:100dvh;overflow:auto;background:#111b28;padding:clamp(16px,4vw,56px)}.gallery header{display:flex;justify-content:space-between;align-items:center}.gallery h1,.gallery h2{font-family:Georgia,serif}.gallery h1{font-size:clamp(40px,7vw,80px);margin:4px 0}.gallery small{color:#edc588;letter-spacing:.18em}.gallery section{margin:28px 0}.assetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}.assetcard{display:grid;gap:8px;align-content:start;background:#202d3c;color:#ffe3b5;padding:8px;border-color:#536070;text-align:left}.assetcard img{width:100%;height:145px;object-fit:contain;background:#182331;border-radius:6px}.assetcard span{font-size:13px}.assetzoom img{width:100%;height:min(55dvh,500px);object-fit:contain;background:#182331;border-radius:10px;margin:12px 0}.assetzoom{max-height:94dvh;overflow:auto}
 @media(max-width:600px){.stage-art{top:12%;height:30%;right:5%;max-width:55%}.stage-art.object-art{height:20%;top:18%}.assetcard img{height:120px}}
+/* The phone stays available throughout the story and exploration. */
+.chapter{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.chapter>div{display:grid;gap:4px}.chapter strong{display:block}
+.phone-trigger{background:#172332ed;color:#ffe3b5;padding:9px 13px;white-space:nowrap}
+.phone-overlay{z-index:10;background:#080e18d9}
+.phone header{padding:10px 12px}.phone header strong{letter-spacing:.14em;color:#edc588}
+.phone-tabs{display:flex;gap:6px;padding:4px 10px 10px}
+.phone-tabs button{flex:1;padding:8px;background:#263344;color:#ffe3b5;border-color:#536070}
+.phone-tabs button[aria-pressed=true]{border-color:#e8bc78;background:#455064}
+.phone .phone-post{flex:1;min-height:0;background-size:cover;background-position:center;touch-action:pan-y}
+.phone .posttext{color:white}.phone .phone-chat{flex:1;overflow:auto;padding:16px;background:#1d2938}
+.phone-chat p{background:#344256;border-radius:14px;padding:12px;line-height:1.45}
+.phone-chat .sent{background:#54432e;margin-left:20px}.phone-chat small{color:#edc588}
+.phone footer{padding:10px}.phone footer button{font-size:14px}
+.story{background-attachment:scroll}.narration{position:relative;background:linear-gradient(90deg,#101722eb,#101722a8);border-radius:16px;margin-left:clamp(12px,3vw,48px);width:min(850px,calc(100% - 24px))}
+.storynav{margin-top:10px}.story .chapter{flex-shrink:0}
+@media(max-width:600px){.narration{margin-left:10px;width:calc(100% - 20px)}.chapter strong{font-size:18px}.phone-trigger{font-size:13px}.storynav{padding-left:12px;padding-right:12px}}
