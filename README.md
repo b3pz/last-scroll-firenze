@@ -12,22 +12,24 @@ Serve Node.js 20 o successivo, senza dipendenze esterne.
 npm run dev
 ```
 
-Apri http://127.0.0.1:5173. Per la versione compilata esegui `npm run build` e `npm run preview`.
+Apri http://127.0.0.1:5173. Per la versione compilata esegui `npm run build` e `npm run preview`. Per i controlli narrativi esegui `npm test`.
 
-## Comandi
+## Come giocare
 
-Trascina sulla scena per orientare la visuale. Usa i pulsanti Avanti e Indietro per avvicinarti e allontanarti. Su tastiera funzionano anche WASD e le frecce. Tocca i punti sulla scena per interagire. Nel telefono scorri con il dito o la rotella, oppure premi Scorri.
+Segui le scelte nella storia. Nei momenti esplorabili trascina per orientare la visuale, usa Avanti e Indietro per lo zoom o WASD e le frecce su tastiera. Tocca i punti sulla scena per osservare dettagli. Nel feed puoi scorrere e lasciare un cuore. Il menu permette di riprendere la partita salvata sul dispositivo. Puoi tornare alla scelta precedente.
 
-## Pubblicazione
+## Contenuti
 
-Il workflow GitHub Pages compila e pubblica il sito da `main`. Nelle impostazioni Pages della repository selezionare GitHub Actions come sorgente.
-
-## Stato
-
-Capitolo iniziale giocabile con casa, Lungarno, feed, ricordo, incontro e chiamata. La visuale usa scenari dipinti e sprite 2D con zoom e panoramica. La città percorribile in 3D, l’audio e la storia completa di 15 minuti restano da sviluppare.
+Cinque capitoli, 26 scene e quattro esiti narrativi. La durata dipende dal ritmo di lettura e dall’esplorazione. Gli scenari sono illustrazioni 2D con panoramica e sprite. Animazioni dei personaggi, audio e ambienti 3D percorribili restano da sviluppare.
 
 ## Struttura
 
+- `src/story.js` scene, scelte e finali
 - `src/world.js` visuale e punti interattivi
-- `src/main.js` storia e interfaccia del telefono
+- `src/main.js` interfaccia e salvataggio locale
 - `public/assets/` concept illustrati originali
+- `tests/` verifica dei collegamenti e degli esiti
+
+## Pubblicazione
+
+Il workflow GitHub Pages compila e pubblica il sito da `main` con GitHub Actions.

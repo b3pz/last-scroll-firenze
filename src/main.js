@@ -1,84 +1,83 @@
 import {createWorld} from './world.js';
+import {story,chapters,getEnding} from './story.js';
 const posts=[
- ['@firenze.luci','Firenze sotto le luci','Una notte da ricordare.','street'],
+ ['@firenze.luci','Firenze sotto le luci','Una notte da ricordare.','firenze'],
  ['@insieme.ora','Una cena per tutti','Una raccolta per chi trascorre il Natale da solo.','casa'],
- ['@street.firenze','Una sera sul Lungarno','Guarda cosa succede in centro.','street'],
- ['@casa.di.sara','Tutti a tavola','Ti aspettiamo, Lapo. ❤️','casa']
+ ['@street.firenze','Una sera sul Lungarno','Guarda cosa succede in centro.','firenze'],
+ ['@casa.di.sara','Tutti a tavola','Ti aspettiamo, Lapo. ❤️','casa'],
+ ['@firenze.oggi','La tua strada','Un momento sul Lungarno.','firenze']
 ];
-const initial=()=>({screen:'intro',location:'casa',phone:false,index:0,likes:new Set(),helped:false,listened:false,called:false,seenMemory:false,seenRiver:false});
-let state=initial(),world=null;
-let camera={turn:0,pitch:0,distance:0};
+const key='ultimo-scroll-v2';
+const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],visited:[],previous:''});
+let game=fresh(),mode='intro',world=null,detail='',camera={turn:0,pitch:0,distance:0};
 const root=document.querySelector('#app');
+let saved=null;
+try{const data=JSON.parse(localStorage.getItem(key));if(data&&story[data.node]&&Array.isArray(data.flags)&&Array.isArray(data.trail))saved=data;}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(game));saved=structuredClone(game);}catch{}}
 function resetCamera(){camera={turn:0,pitch:0,distance:0};}
+function destroy(){world?.destroy();world=null;}
+function go(to,flags=[]){
+ if(!story[to])return;
+ game.trail.push({node:game.node,flags:[...game.flags],previous:game.previous,visited:[...game.visited]});
+ game.previous=game.node;game.node=to;game.flags=[...new Set([...game.flags,...flags])];
+ mode='story';detail='';resetCamera();save();render();
+}
 function render(){
- world?.destroy();world=null;
- const s=state;
- if(s.screen==='intro'){
-  root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte negli occhi di Lapo.</p><button data-act="start">Entra nella storia →</button><em>Prototipo giocabile · Capitolo 1</em></section></main>`;
+ destroy();
+ if(mode==='intro'){
+  root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte negli occhi di Lapo.</p><div class="choices"><button data-act="start">Entra nella storia →</button>${saved&&saved.node!=='end'?'<button class="secondary" data-act="resume">Riprendi</button>':''}</div><em>Avventura narrativa · 5 capitoli</em></section></main>`;return;
+ }
+ const n=story[game.node];
+ if(mode==='world'){
+  root.innerHTML=`<main class="world"><canvas aria-label="Scena illustrata esplorabile"></canvas><div class="markers"></div>
+  <div class="topbar"><div><small>${chapters[n.chapter]}</small><strong>${n.location}</strong></div><button data-act="backStory">Torna alla storia</button></div>
+  <div class="bottom"><p>Trascina per guardarti intorno · Tocca i punti</p><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
+  world=createWorld(root.querySelector('canvas'),root.querySelector('.markers'),n.world||'casa',id=>{detail=id;render();},camera,n.explore);
+  if(detail){
+   const el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');
+   el.innerHTML=`<section class="panel"><small>OSSERVA</small><h2>${n.explore.find(p=>p[0]===detail)?.[3]||''}</h2><p>${n.details[detail]||''}</p><button data-act="closeDetail">Continua a guardare</button></section>`;root.append(el);
+  }
   return;
  }
- if(s.screen==='end'){
-  root.innerHTML=`<main class="cover"><div class="veil"></div><section class="panel centered"><small>FINE DEL CAPITOLO</small><h2>${s.called?'«Arrivo. Eccomi.»':s.helped?'Una mano, vicino a casa.':'Un altro istante scivola via.'}</h2><p>${s.called?'Dall’altra parte Sara sorride. La cena può aspettare qualche minuto.':s.helped?'La donna riprende la strada di casa con le sue borse.':'La città continua a vivere fuori dallo schermo.'}</p><button data-act="reset">Ricomincia</button></section></main>`;return;
+ if(game.node==='end'){
+  const ending=getEnding(game.flags,game.previous);
+  root.innerHTML=`<main class="cover" style="--scene:url('/assets/casa.png')"><div class="veil"></div><section class="panel centered"><small>FINALE</small><h2>${ending.title}</h2><p>${ending.text}</p><div class="choices"><button data-act="restart">Ricomincia</button><button class="secondary" data-act="rewind">Torna alla scelta</button></div></section></main>`;return;
  }
- root.innerHTML=`<main class="world"><canvas aria-label="Scena illustrata esplorabile"></canvas><div class="markers"></div>
- <div class="topbar"><div><small>L’ULTIMO SCROLL</small><strong>${s.location==='casa'?'Casa di Lapo':'Lungarno · Firenze'}</strong></div><button data-act="open">▣ Telefono</button></div>
- <div class="bottom"><p>Trascina per guardarti intorno · Tocca i punti per interagire</p><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div>
+ const feed=n.feed?posts[game.index]:null;
+ root.innerHTML=`<main class="story" style="--scene:url('/assets/${n.place}.png')">
+ <div class="storyshade"></div>
+ <header class="chapter"><span>CAPITOLO ${n.chapter+1} / 5</span><strong>${chapters[n.chapter]}</strong></header>
+ <section class="narration ${feed?'with-feed':''}">
+ ${feed?`<div class="feedcard"><div class="feedimage" style="background-image:url('/assets/${feed[3]}.png')"></div><div><small>${feed[0]}</small><h3>${feed[1]}</h3><p>${feed[2]}</p><div class="choices"><button data-act="like" aria-label="Mi piace">${game.likes.includes(game.index)?'♥':'♡'}</button><button data-act="scroll">Scorri ↑</button></div></div></div>`:''}
+ <small>${n.speaker}</small><h1>${n.title}</h1><p>${n.text}</p>
+ <div class="choices">${n.explore?'<button class="secondary" data-act="explore">Esplora la scena</button>':''}
+ ${n.choices.map((c,i)=>`<button data-choice="${i}">${c.label}</button>`).join('')}</div>
+ </section>
+ <nav class="storynav"><button data-act="rewind" ${game.trail.length?'':'disabled'}>← Scelta precedente</button><button data-act="home">Menu</button></nav>
  </main>`;
- world=createWorld(root.querySelector('canvas'),root.querySelector('.markers'),s.location,action,camera);
- if(s.phone)showPhone();
- if(s.modal)showModal();
-}
-function showPhone(){
- const s=state,p=posts[s.index];
- const overlay=document.createElement('div');overlay.className='overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','Telefono');
- overlay.innerHTML=`<div class="phone"><header><b>VISTA</b><span>23:47</span></header>
- <article><div class="postart" style="background-image:url('/assets/${p[3]==='casa'?'casa':'firenze'}.png')"></div><div class="posttext"><small>${p[0]}</small><h2>${p[1]}</h2><p>${p[2]}</p></div></article>
- <footer><button data-act="like" aria-label="Mi piace">${s.likes.has(s.index)?'♥':'♡'}</button><button data-act="next">Scorri ↑</button><button data-act="message">Messaggi</button></footer>
- <button class="closephone" data-act="close">Abbassa il telefono</button></div>`;
- root.append(overlay);
- let y=null;
- overlay.addEventListener('touchstart',e=>y=e.touches[0].clientY,{passive:true});
- overlay.addEventListener('touchend',e=>{if(y!==null&&y-e.changedTouches[0].clientY>45)action('next');y=null;});
- overlay.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>20&&Date.now()-lastWheel>500){lastWheel=Date.now();action('next');}},{passive:true});
-}
-let lastWheel=0;
-function showModal(){
- const type=state.modal;
- const content={
- memory:['La foto','Sara e Lapo ridono davanti a un albero storto. La voce di suo padre torna per un istante.',[['backworld','Torna alla stanza'],['exit','Esci in strada']]],
- woman:['La donna','«Mi sono cadute le arance. Mio marito mi aspetta per cena.»', [['help','Raccogli le arance'],['listen','Chiedi come sta'],['backworld','Prosegui']]],
- helped:['Un piccolo gesto','«Grazie, figliolo. Buon Natale anche a te.» La donna riprende le borse.',[['backworld','Continua'],['call','Chiama Sara']]],
- listened:['Una voce','«È una serata lunga. Ma a casa mi aspettano.» La donna ti sorride.',[['help','Aiuta con le borse'],['backworld','Continua']]],
- river:['L’Arno','Le luci di Ponte Vecchio tremano sull’acqua. Per un momento senti il vento.',[['backworld','Resta nella scena'],['call','Chiama Sara']]],
- message:['Sara · tua sorella','«Se vuoi, siamo ancora tutti qui. Ti aspettiamo.»',[['call','Chiama Sara'],['heart','Invia un cuore'],['close','Abbassa il telefono']]],
- heart:['Messaggio inviato','Sara risponde «Ti voglio bene».', [['close','Abbassa il telefono'],['call','Chiamala']]],
- call:['Sara risponde','«Lapo? Sei vicino?»', [['finish','«Arrivo. Eccomi.»'],['backworld','Resta ancora fuori']]]
- }[type];
- if(!content)return;
- const overlay=document.createElement('div');overlay.className='overlay modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- overlay.innerHTML=`<section class="panel"><small>VIGILIA DI NATALE</small><h2>${content[0]}</h2><p>${content[1]}</p><div class="choices">${content[2].map(([id,label])=>`<button data-act="${id}">${label}</button>`).join('')}</div></section>`;
- root.append(overlay);
 }
 function action(a){
- const s=state;
  if(['forward','back','left','right'].includes(a)){world?.control(a);return;}
- if(a==='reset'){state=initial();resetCamera();}
- else if(a==='start'){s.screen='world';s.phone=true;}
- else if(a==='open')s.phone=true;
- else if(a==='close'){s.phone=false;s.modal=null;}
- else if(a==='next'){s.index=(s.index+1)%posts.length;}
- else if(a==='like'){s.likes.has(s.index)?s.likes.delete(s.index):s.likes.add(s.index);}
- else if(a==='exit'){s.location='street';s.phone=false;s.modal=null;resetCamera();}
- else if(a==='backworld'){s.modal=null;s.phone=false;}
- else if(a==='memory'){s.seenMemory=true;s.modal='memory';}
- else if(a==='river'){s.seenRiver=true;s.modal='river';}
- else if(a==='woman')s.modal='woman';
- else if(a==='help'){s.helped=true;s.modal='helped';}
- else if(a==='listen'){s.listened=true;s.modal='listened';}
- else if(a==='message'||a==='heart'||a==='call'){s.phone=false;s.modal=a;}
- else if(a==='finish'){s.called=true;s.modal=null;s.screen='end';}
+ if(a==='start'||a==='restart'){game=fresh();mode='story';resetCamera();save();}
+ else if(a==='resume'&&saved){game=structuredClone(saved);mode='story';}
+ else if(a==='home'){mode='intro';}
+ else if(a==='explore'){mode='world';resetCamera();}
+ else if(a==='backStory'){mode='story';detail='';}
+ else if(a==='closeDetail'){detail='';}
+ else if(a==='scroll'){game.index=(game.index+1)%posts.length;save();}
+ else if(a==='like'){game.likes.includes(game.index)?game.likes=game.likes.filter(x=>x!==game.index):game.likes.push(game.index);save();}
+ else if(a==='rewind'){
+  const prev=game.trail.pop();if(prev){Object.assign(game,prev);mode='story';resetCamera();save();}
+ }
  render();
 }
-root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)action(b.dataset.act);});
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(state.phone||state.modal)){state.phone=false;state.modal=null;render();}});
+root.addEventListener('click',e=>{
+ const choice=e.target.closest('[data-choice]');
+ if(choice){const c=story[game.node].choices[Number(choice.dataset.choice)];if(c)go(c.to,c.flags);return;}
+ const b=e.target.closest('[data-act]');if(b)action(b.dataset.act);
+});
+let touchY=null;
+root.addEventListener('touchstart',e=>{if(e.target.closest('.feedcard'))touchY=e.touches[0].clientY;},{passive:true});
+root.addEventListener('touchend',e=>{if(touchY!==null&&touchY-e.changedTouches[0].clientY>45)action('scroll');touchY=null;},{passive:true});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(detail){detail='';render();}else if(mode==='world')action('backStory');}});
 render();

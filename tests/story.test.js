@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {story,chapters,getEnding} from '../src/story.js';
+const reachable=new Set(),pending=['start'];
+while(pending.length){
+ const id=pending.pop();if(reachable.has(id))continue;
+ const node=story[id];assert.ok(node,'Scena mancante: '+id);reachable.add(id);
+ assert.ok(node.chapter>=0&&node.chapter<chapters.length);
+ for(const choice of node.choices){assert.ok(story[choice.to],id+' → '+choice.to);pending.push(choice.to);}
+ if(id!=='end')assert.ok(node.choices.length,'Scena senza uscita: '+id);
+}
+assert.equal(reachable.size,Object.keys(story).length);
+assert.equal(getEnding(['helped','lent'],'endingCall').title,'Qui, adesso');
+assert.equal(getEnding([],'endingCall').title,'Arrivo');
+assert.equal(getEnding([],'endingStreet').title,'Una mano');
+assert.equal(getEnding([],'endingFeed').title,'Ancora un video');
+console.log('OK: '+reachable.size+' scene raggiungibili e 4 finali verificati.');

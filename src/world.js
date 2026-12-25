@@ -1,5 +1,5 @@
 // A camera over painted scenery and independent character billboards.
-export function createWorld(canvas, markers, scene, onAction, camera) {
+export function createWorld(canvas, markers, scene, onAction, camera, customPoints) {
  const ctx=canvas.getContext('2d');
  const images={};
  for(const [key,file] of Object.entries({casa:'casa',street:'firenze',woman:'signora'})){
@@ -8,9 +8,9 @@ export function createWorld(canvas, markers, scene, onAction, camera) {
  let frame,alive=true,drag=null,last=0;
  const keys=new Set();
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- const points=scene==='casa'
+ const points=customPoints?.map(([id,x,y,label])=>({id,x,y,label})) || (scene==='casa'
   ? [{id:'memory',x:.33,y:.48,label:'Foto di famiglia'},{id:'exit',x:.12,y:.65,label:'Esci in strada'}]
-  : [{id:'woman',x:.40,y:.83,label:'Avvicinati alla donna'},{id:'river',x:.77,y:.55,label:'Guarda il fiume'}];
+  : [{id:'woman',x:.40,y:.83,label:'Avvicinati alla donna'},{id:'river',x:.77,y:.55,label:'Guarda il fiume'}]);
  markers.innerHTML='';
  const buttons=points.map(p=>{
   const b=document.createElement('button');b.className='marker';b.textContent=p.label;

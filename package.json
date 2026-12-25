@@ -1,1 +1,12 @@
-{"name":"last-scroll-firenze","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"node server.js","build":"node build.js","preview":"node server.js --dist"}}
+{
+  "name": "last-scroll-firenze",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node build.js",
+    "preview": "node server.js --dist",
+    "test": "node tests/story.test.js"
+  }
+}
