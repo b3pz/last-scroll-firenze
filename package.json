@@ -1,1 +1,1 @@
-{"name":"last-scroll-firenze","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"devDependencies":{"vite":"^6.0.0"}}
+{"name":"last-scroll-firenze","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"node server.js","build":"node build.js","preview":"node server.js --dist"}}

@@ -1,4 +1,3 @@
-import './style.css';
 const posts = [
  ['@firenze.luci','La città sotto le luci ✨','Una notte da ricordare.'],
  ['@insieme.ora','Una cena per tutti','Una raccolta per chi trascorre il Natale da solo.'],

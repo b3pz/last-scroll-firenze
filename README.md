@@ -4,14 +4,13 @@ Prototipo web narrativo in italiano. Lapo passa dal feed alla città durante la 
 
 ## Avvio
 
-Richiede Node.js 20.19+ o 22.12+.
+Richiede Node.js 20 o successivo. Non servono dipendenze esterne.
 
 ```sh
-npm install
 npm run dev
 ```
 
-Per compilare usare `npm run build` e per verificare la build `npm run preview`.
+Aprire http://127.0.0.1:5173. Per compilare usare `npm run build` e per verificare la build `npm run preview`.
 
 ## Stato
 
