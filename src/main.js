@@ -1,160 +1,151 @@
-import {animatedArt,animationFiles} from './animation.js?v=12';
-import {posts,phoneMarkup} from './phone.js?v=12';
-import {createWorld} from './painted-world.js?v=12';
-import {paintedScenes} from './scenes.js?v=12';
-import {story,chapters,getEnding} from './story.js?v=12';
-import {createAudio} from './audio.js?v=12';
-import {assets,sceneArt} from './assets.js?v=12';
-const sound=createAudio();
-const key='ultimo-scroll-v2';
-const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],visited:[],previous:''});
-let phoneOpen=false,phoneView='feed',phoneReturn=null;
-const sceneAnimations={visitor:animationFiles.presenza,craft:animationFiles.padre,father:animationFiles.padre};
-let galleryFrom='intro',selectedAsset=-1;
-let game=fresh(),mode='intro',world=null,detail='',camera={turn:0,pitch:0,distance:0};
-const root=document.querySelector('#app');
+import {story,chapters,getEnding} from './story.js?v=13';
+import {assets} from './assets.js?v=13';
+import {phoneMarkup,posts} from './phone.js?v=13';
+import {createAudio} from './audio.js?v=13';
+import {frameAt} from './animation.js?v=13';
+const root=document.querySelector('#app'),sound=createAudio(),key='ultimo-scroll-cinema-v1';
+const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],progress:[],previous:''});
+let carrying='',game=fresh(),mode='intro',modal='',phoneView='feed',selected=-1,notice='';
 let saved=null;
-try{const data=JSON.parse(localStorage.getItem(key));if(data&&story[data.node]&&Array.isArray(data.flags)&&Array.isArray(data.trail))saved=data;}catch{}
+try{const d=JSON.parse(localStorage.getItem(key));if(d&&story[d.node]&&Array.isArray(d.trail))saved=d;}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(game));saved=structuredClone(game);}catch{}}
-function resetCamera(){camera={turn:0,pitch:0,distance:0};}
-function destroy(){world?.destroy();world=null;}
+function flag(f){if(!game.flags.includes(f))game.flags.push(f);}
 function go(to,flags=[]){
  if(!story[to])return;
- game.trail.push({node:game.node,flags:[...game.flags],previous:game.previous,visited:[...game.visited]});
- sound.cue('chapter');game.previous=game.node;game.node=to;game.flags=[...new Set([...game.flags,...flags])];
- mode='story';detail='';phoneOpen=false;resetCamera();save();render();
- if(to==='feed'||to==='streetfeed')openPhone('feed');
- if(to==='message')openPhone('chat');
+ game.trail.push({node:game.node,flags:[...game.flags],progress:[...game.progress],previous:game.previous});
+ game.previous=game.node;game.node=to;flags.forEach(flag);game.progress=[];carrying='';modal='';notice='';mode='play';save();sound.cue('chapter');render();
 }
-function openPhone(view='feed'){
- phoneReturn=document.activeElement;phoneOpen=true;phoneView=view;render();
- root.querySelector('[data-act="closePhone"]')?.focus();
+function back(){
+ const p=game.trail.pop();if(!p)return;
+ Object.assign(game,p);carrying='';modal='';notice='';mode='play';save();render();
 }
-function closePhone(){
- phoneOpen=false;render();
- if(phoneReturn?.isConnected)phoneReturn.focus();
- else root.querySelector('[data-act="phone"]')?.focus();
+const scenes={casa:'scenes/casa.jpg',cucina:'scenes/cucina.jpg',lungarno:'scenes/lungarno.jpg',portone:'scenes/portone.jpg',arance:'scenes/arance.jpg',futuro:'scenes/futuro.jpg'};
+const focus={wide:'50% 50%',table:'84% 61%',window:'85% 30%',teresa:'32% 75%',nico:'49% 66%'};
+const actors={teresa:'signora.png',talk:'signora.png',film:'signora.png',nico:'characters/nico.png',call:'characters/nico.png',wait:'characters/nico.png',father:'characters/padre-lapo.png',memory:'characters/padre-lapo.png',endingCall:'characters/sara.png'};
+const tasks={
+ bridge:[['base','Base'],['archi','Archi'],['corrimano','Corrimano']],
+ fruit:[['arancia1','Arancia 1'],['arancia2','Arancia 2'],['arancia3','Arancia 3']],
+ observe:[['mother','La madre'],['child','Il disegno'],['clock','L’orologio']]
+};
+function taskDone(n){return !tasks[n.action]||game.progress.length===tasks[n.action].length;}
+function taskMarkup(n){
+ if(n.action==='fruit'){
+  const positions=[[42,57],[61,50],[55,69]];
+  return `<section class="task"><small>RACCOLTA · ${game.progress.length}/3</small>
+  <div class="fruit-picture">${tasks.fruit.map(([id,label],i)=>game.progress.includes(id)?'':
+   `<button class="fruit-hit ${carrying===id?'selected':''}" data-carry="${id}" draggable="true" style="left:${positions[i][0]}%;top:${positions[i][1]}%" aria-label="${label}">${i+1}</button>`).join('')}
+   <button class="bag-hit" data-act="bag" aria-label="Metti nella borsa">Borsa</button></div>
+  <p class="feedback" aria-live="polite">${taskDone(n)?'Tutte le arance sono nella borsa.':carrying?'Ora tocca la borsa.':'Trascina un’arancia nella borsa oppure selezionala e tocca Borsa.'}</p></section>`;
+ }
+ const items=tasks[n.action];if(!items)return '';
+ const bridge=n.action==='bridge';
+ const ordered=bridge?[items[1],items[2],items[0]]:items;
+ return `<section class="task"><small>${bridge?'MONTAGGIO':'RACCOLTA'}</small>
+ <div class="task-slots" aria-label="Pezzi raccolti">${items.map(([id,label],i)=>`<span>${game.progress.includes(id)?label:'○'}</span>`).join('')}</div>
+ <div class="choices">${ordered.map(([id,label])=>`<button class="secondary" data-piece="${id}" draggable="true" ${game.progress.includes(id)?'disabled':''}>${label}</button>`).join('')}</div>
+ <p class="feedback" aria-live="polite">${notice|| (taskDone(n)?'Fatto. Puoi proseguire.':'Tocca un pezzo per raccoglierlo.')}</p></section>`;
 }
-function mountPhone(){
- if(!phoneOpen)return;
- root.insertAdjacentHTML('beforeend',phoneMarkup(game,phoneView));
-}
-function render(){
- destroy();
- if(mode==='intro'){
-  root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte negli occhi di Lapo.</p><div class="choices"><button data-act="start">Entra nella storia →</button>${saved&&saved.node!=='end'?'<button class="secondary" data-act="resume">Riprendi</button>':''}<button class="secondary" data-act="gallery">Galleria asset</button></div><em>Avventura narrativa · 5 capitoli</em></section></main>`;return;
- }
- if(mode==='gallery'){
-  const groups={characters:'Personaggi',objects:'Oggetti',photos:'Foto del feed',scenes:'Scenari',animations:'Animazioni'};
-  root.innerHTML=`<main class="gallery"><header><div><small>ARCHIVIO VISIVO</small><h1>Galleria</h1></div><button data-act="backGallery">Torna</button></header>
-   ${Object.entries(groups).map(([key,label])=>`<section><h2>${label}</h2><div class="assetgrid">${assets.map((a,i)=>a.category===key?`<button class="assetcard" data-asset="${i}">${a.category==='animations'?animatedArt(a.path.split('/assets/').at(-1),'gallery-sprite'): `<img loading="lazy" src="${a.path}" alt=""/>`}<span>${a.name}</span></button>`:'').join('')}</div></section>`).join('')}</main>`;
-  if(selectedAsset>=0){
-   const a=assets[selectedAsset],el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');
-   el.innerHTML=`<section class="panel assetzoom"><h2>${a.name}</h2>${a.category==='animations'?animatedArt(a.path.split('/assets/').at(-1),'zoom-sprite'): `<img src="${a.path}" alt="${a.name}"/>`}<button data-act="closeAsset">Chiudi</button></section>`;root.append(el);
-  }
-  return;
- }
- const n=story[game.node];
- sound.setScene(n.place);
- if(mode==='world'){
-  root.innerHTML=`<main class="world"><canvas aria-label="Scena illustrata esplorabile"></canvas><div class="markers"></div>
-  <div class="topbar"><div><small>${chapters[n.chapter]}</small><strong>${n.location}</strong></div><div class="controls"><button data-act="phone">▣ Telefono</button><button data-act="backStory">Torna alla storia</button></div></div>
-  <div class="bottom">${n.explore?.length?'<button class="secondary nearby" data-act="points">Punti della scena</button>':''}<p>Trascina per guardarti intorno · Avanti e indietro per avvicinarti</p><div class="distance" aria-label="Posizione nella scena">Avanzamento <progress max="1" value="${camera.distance}"></progress></div><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
-  world=createWorld(root.querySelector('canvas'),root.querySelector('.markers'),n.world||n.place||'casa',id=>{detail=id;render();},camera,n.explore);
-  if(detail){
-   const el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-   el.innerHTML=`<section class="panel"><small>OSSERVA</small><h2>${(n.explore||[]).find(p=>p[0]===detail)?.[3]||''}</h2><p>${n.details?.[detail]||''}</p><div class="choices">${detail==='nico'?'<button data-act="meetNico">Parla con Nico</button>':detail==='arance'?'<button data-act="meetTeresa">Parla con Teresa</button>':''}<button data-act="closeDetail">Continua a guardare</button></div></section>`;root.append(el);
-  }
-  mountPhone();return;
- }
- if(game.node==='end'){
-  const ending=getEnding(game.flags,game.previous);
-  root.innerHTML=`<main class="cover" style="--scene:url('/assets/${game.previous==='endingCall'?'cena.jpg':'casa.png'}')"><div class="veil"></div><section class="panel centered"><small>FINALE</small><h2>${ending.title}</h2><p>${ending.text}</p><div class="choices"><button data-act="restart">Ricomincia</button><button class="secondary" data-act="rewind">Torna alla scelta</button></div></section></main>`;return;
- }
- const feed=null;
- root.innerHTML=`<main class="story" style="--scene:url('/assets/${paintedScenes[n.place]||n.place+'.png'}')">
- <div class="storyshade"></div>
- ${sceneAnimations[game.node]?animatedArt(sceneAnimations[game.node],'stage-art'):sceneArt[game.node]?`<img class="stage-art ${sceneArt[game.node].startsWith('objects/')?'object-art':''}" src="/assets/${sceneArt[game.node]}" alt="" aria-hidden="true"/>`:''}
- <header class="chapter"><div><span>CAPITOLO ${n.chapter+1} / 5</span><strong>${chapters[n.chapter]}</strong></div><button data-act="phone" class="phone-trigger">▣ Telefono</button></header>
- <section class="narration ${feed?'with-feed':''}">
- ${feed?`<div class="feedcard"><div class="feedimage" style="background-image:url('/assets/feed/${game.index%2===0?'ponte':'tavola'}.jpg')"></div><div><small>${feed[0]}</small><h3>${feed[1]}</h3><p>${feed[2]}</p><div class="choices"><button data-act="like" aria-label="Mi piace">${game.likes.includes(game.index)?'♥':'♡'}</button><button data-act="scroll">Scorri ↑</button></div></div></div>`:''}
- <small>${n.speaker}</small><h1>${n.title}</h1><p>${n.text}</p>
- <div class="choices">${'<button class="secondary" data-act="explore">Muoviti nella scena ↑↓</button>'}
- ${n.choices.map((c,i)=>`<button data-choice="${i}">${c.label}</button>`).join('')}</div>
- </section>
- <nav class="storynav"><button data-act="rewind" ${game.trail.length?'':'disabled'}>← Scelta precedente</button><div class="choices"><button data-act="sound">♫ Suono ${sound.enabled?'· attivo':'· off'}</button><button data-act="home">Menu</button></div></nav>
- </main>`;
- mountPhone();
-}
-function soundPanel(){
- const el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Impostazioni audio');
- el.innerHTML=`<section class="panel"><small>ATMOSFERA</small><h2>Suono</h2><p>Ambiente e piccoli effetti della scena.</p>
- <div class="choices"><button data-act="toggleSound">${sound.enabled?'Disattiva audio':'Attiva audio'}</button></div>
- <label class="volume">Volume <input type="range" min="0" max="100" value="${Math.round(sound.volume*100)}" aria-label="Volume"/></label>
- <button class="secondary" data-act="closeSound">Chiudi</button></section>`;
- root.append(el);
- el.querySelector('input').addEventListener('input',e=>sound.setVolume(Number(e.target.value)/100));
-}
-function action(a){
- if(a==='phone'){openPhone('feed');return;}
- if(a==='closePhone'){closePhone();return;}
- if(a==='feedTab'||a==='chatTab'){phoneView=a==='feedTab'?'feed':'chat';render();root.querySelector('[data-act="'+a+'"]')?.focus();return;}
- if(a==='reply'){game.flags=[...new Set([...game.flags,'answered'])];save();render();root.querySelector('[data-act="closePhone"]')?.focus();return;}
-
- if(a==='points'){
-  const n=story[game.node],el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-  el.innerHTML=`<section class="panel"><h2>Punti della scena</h2><div class="choices">${(n.explore||[]).map(([id,,,label])=>`<button data-point="${id}">${label}</button>`).join('')}<button class="secondary" data-act="closePoints">Chiudi</button></div></section>`;
-  root.append(el);return;
- }
- if(a==='closePoints'){root.querySelector('.modal')?.remove();return;}
- if(a==='meetNico'){go('boy');return;}
- if(a==='meetTeresa'){go('teresa');return;}
- if(a==='gallery'){galleryFrom=mode;mode='gallery';selectedAsset=-1;render();return;}
- if(a==='backGallery'){mode=galleryFrom;selectedAsset=-1;render();return;}
- if(a==='closeAsset'){selectedAsset=-1;render();return;}
- if(a==='sound'){soundPanel();return;}
- if(a==='closeSound'){root.querySelector('.modal')?.remove();render();return;}
- if(a==='toggleSound'){sound.toggle().then(()=>{root.querySelector('.modal')?.remove();soundPanel();});return;}
- sound.cue(a==='scroll'?'scroll':'tap');
- if(['forward','back','left','right'].includes(a)){world?.control(a);const meter=root.querySelector('.distance progress');if(meter)meter.value=camera.distance;return;}
- if(a==='start'||a==='restart'){phoneOpen=false;game=fresh();mode='story';resetCamera();save();}
- else if(a==='resume'&&saved){game=structuredClone(saved);mode='story';}
- else if(a==='home'){mode='intro';}
- else if(a==='explore'){mode='world';resetCamera();detail='';}
- else if(a==='backStory'){mode='story';detail='';}
- else if(a==='closeDetail'){detail='';}
- else if(a==='scroll'){game.index=(game.index+1)%posts.length;save();}
- else if(a==='like'){game.likes.includes(game.index)?game.likes=game.likes.filter(x=>x!==game.index):game.likes.push(game.index);save();}
- else if(a==='rewind'){
-  const prev=game.trail.pop();if(prev){Object.assign(game,prev);mode='story';resetCamera();save();}
- }
+function piece(id){
+ const n=story[game.node],items=tasks[n.action];if(!items||game.progress.includes(id)||!items.some(x=>x[0]===id))return;
+ if(n.action==='observe'){game.progress.push(id);const descriptions={mother:'La madre guarda lo schermo. Il bambino le è accanto.',child:'Il bambino tiene in alto un ponte disegnato su un foglio.',clock:'Le lancette si avvicinano alla mezzanotte.'};notice=descriptions[id];if(taskDone(n))flag('observed');save();render();return;}
+ if(n.action==='bridge'&&items[game.progress.length]?.[0]!==id){notice='Serve prima il pezzo precedente. Segui l’ordine indicato da papà.';}
+ else{game.progress.push(id);notice=taskDone(n)?'Fatto. Puoi proseguire.':'Pezzo raccolto.';if(taskDone(n))flag(n.action==='bridge'?'bridge':n.action==='observe'?'observed':'helped');save();sound.cue('tap');}
  render();
 }
-let heldTimer=null,heldButton=null;
-function releaseControl(){
- if(heldTimer!==null)clearTimeout(heldTimer);
- if(heldButton)world?.hold(heldButton,false);
- heldTimer=null;heldButton=null;
+function phone(view='feed'){modal='phone';phoneView=view;notice='';render();}
+function closeModal(){modal='';notice='';render();}
+function phonePanel(){
+ if(phoneView==='feed'||phoneView==='chat')return phoneMarkup(game,phoneView);
+ const video=phoneView==='video',reply=phoneView==='reply';
+ return `<div class="overlay phone-overlay"><section class="phone" role="dialog" aria-modal="true" aria-label="Telefono di Lapo">
+ <header><strong>VISTA</strong><span>${chapters[story[game.node].ch].time}</span><button class="closephone" data-act="closePhone" aria-label="Chiudi telefono">✕</button></header>
+ ${video?`<article class="phone-post cinematic-video" style="background-image:url('/assets/scenes/casa.jpg')"><div class="posttext"><small>ACCOUNT SCONOSCIUTO</small><h2>Un video di te</h2><p>La ripresa mostra la stanza da un punto impossibile.</p></div></article>
+ <footer><button data-act="notification">Apri notifica →</button></footer>`:
+ reply?`<article class="phone-chat"><small>SARA · CHAT</small><p>Ti tengo il posto. A che ora arrivi?</p><p>Scegli cosa inviare.</p></article><footer class="reply-actions"><button data-act="answer">Arrivo, scusa l’attesa</button><button data-act="heart">Invia ❤️</button></footer>`:
+ `<article class="phone-chat"><small>NOTIFICA · ACCOUNT SCONOSCIUTO</small><p>Ti restano tredici minuti prima di mezzanotte. Guarda quello che rischi di perdere.</p></article><footer><button data-act="readNotification">Torna alla stanza →</button></footer>`}
+ </section></div>`;
 }
-root.addEventListener('pointerdown',e=>{
- const b=e.target.closest('[data-act]'),k=b?.dataset.act;
- if(!world||!['forward','back','left','right'].includes(k))return;
- releaseControl();
- heldTimer=setTimeout(()=>{heldButton=k;world?.hold(k,true);},220);
-});
-window.addEventListener('pointerup',releaseControl);
-window.addEventListener('pointercancel',releaseControl);
-window.addEventListener('blur',releaseControl);
+function observationPanel(){
+ const points=[['mother',81,38,'La madre','La madre guarda lo schermo. Il bambino le è accanto.'],['child',65,60,'Il disegno','Il bambino tiene in alto un ponte disegnato su un foglio.'],['clock',45,21,'L’orologio','Le lancette si avvicinano alla mezzanotte.']];
+ return `<div class="overlay phone-overlay"><section class="panel observation" role="dialog" aria-modal="true" aria-label="Osserva la piazza">
+ <header><h2>Osserva la piazza</h2><button data-act="closePhone" aria-label="Chiudi osservazione">✕</button></header>
+ <div class="observation-picture">${points.map(([id,x,y,label])=>`<button data-piece="${id}" style="left:${x}%;top:${y}%" aria-label="${label}" ${game.progress.includes(id)?'disabled':''}>${game.progress.includes(id)?'✓':'+'}</button>`).join('')}</div>
+ <p aria-live="polite">${notice||'Tocca i tre punti per osservarli.'}</p>
+ <footer><button data-act="closePhone">Torna alla scena · ${game.progress.length}/3</button></footer></section></div>`;
+}
+function render(){
+ if(mode==='intro'){
+ root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte per scegliere dove mettere la propria attenzione.</p><div class="choices"><button data-act="start">Inizia la storia →</button>${saved&&saved.node!=='end'?'<button class="secondary" data-act="resume">Riprendi</button>':''}<button class="secondary" data-act="gallery">Galleria</button></div><em>5 capitoli · circa 15 minuti · avventura cinematografica</em></section></main>`;return;
+ }
+ if(mode==='gallery'){
+ root.innerHTML=`<main class="gallery"><header><h1>Galleria</h1><button data-act="home">Torna</button></header><div class="assetgrid">${assets.filter(a=>a.category!=='animations').map(a=>`<button class="assetcard" data-asset="${assets.indexOf(a)}"><img src="${a.path}" alt=""/><span>${a.name}</span></button>`).join('')}</div></main>`;
+ if(selected>=0){const a=assets[selected];root.insertAdjacentHTML('beforeend',`<div class="overlay modal"><section class="panel assetzoom"><h2>${a.name}</h2><img src="${a.path}" alt=""/><button data-act="closeAsset">Chiudi</button></section></div>`);}return;
+ }
+ const n=story[game.node];sound.setScene(n.scene==='lungarno'?'firenze':n.scene==='cucina'?'ricordo':'casa');
+ if(game.node==='end'){
+ const end=getEnding(game.flags,game.previous);
+ root.innerHTML=`<main class="cover"><div class="veil"></div><section class="panel centered"><small>FINALE</small><h1>${end.title}</h1><p>${end.text}</p><div class="choices"><button data-act="restart">Ricomincia</button><button class="secondary" data-act="finalChoice">Rivedi la scelta finale</button></div></section></main>`;return;
+ }
+ const ch=chapters[n.ch],actor=actors[game.node],done=taskDone(n);
+ root.innerHTML=`<main class="cinema" style="--scene:url('/assets/${scenes[n.scene]}');--focus:${focus[n.focus]||focus.wide}">
+ <div class="cinema-bg ${n.focus!=='wide'?'focused':''}"></div>
+ ${actor?`<img class="cinema-actor" src="/assets/${actor}" alt="" aria-hidden="true"/>`:''}
+ <div class="cinema-shade"></div>
+ <header class="cinema-head"><div><small>CAPITOLO ${n.ch+1} / 5 · ${ch.time}</small><strong>${ch.title}</strong></div><button class="phone-trigger" data-act="phone">▣ Telefono</button></header>
+ <section class="cinema-panel"><div class="objective"><small>OBIETTIVO</small> ${ch.goal}</div>
+ <h1>${n.title}</h1><p class="scene-text">${n.text}</p>
+ ${taskMarkup(n)}
+ ${n.hint&&!tasks[n.action]? `<p class="hint">${n.hint}</p>`:''}
+ <div class="choices">
+ ${n.action==='video'&&!game.flags.includes('notification')?'<button data-act="video">Apri la notifica</button>':''}
+ ${n.action==='reply'?'<button data-act="reply">Apri la chat</button>':''}
+ ${n.action==='streetphone'?'<button data-act="phone">Apri Vista</button>':''}
+ ${n.action==='observe'?`<button data-act="observe">Osserva la piazza · ${game.progress.length}/3</button>`:''}
+ ${n.choices.map((c,i)=>`<button data-choice="${i}" ${(!done||(n.action==='video'&&!game.flags.includes('notification'))||(n.action==='reply'&&!game.flags.includes('answered')))?'disabled':''} class="${i?'secondary':''}">${c.label}</button>`).join('')}
+ </div></section>
+ <nav class="cinema-nav"><button data-act="back" ${game.trail.length?'':'disabled'}>← Scelta precedente</button><div class="choices"><button data-act="sound">♫ ${sound.enabled?'Suono attivo':'Suono'}</button><button data-act="home">Menu</button></div></nav></main>`;
+ if(modal==='phone')root.insertAdjacentHTML('beforeend',phonePanel());
+ if(modal==='observe')root.insertAdjacentHTML('beforeend',observationPanel());
+ if(modal==='sound')root.insertAdjacentHTML('beforeend',`<div class="overlay modal"><section class="panel"><h2>Suono</h2><button data-act="toggleSound">${sound.enabled?'Disattiva':'Attiva'} audio</button> <button data-act="closePhone">Chiudi</button></section></div>`);
+}
+function act(a){
+ if(a==='start'||a==='restart'){carrying='';game=fresh();mode='play';modal='';save();render();return;}
+ if(a==='resume'&&saved){game=structuredClone(saved);mode='play';render();return;}
+ if(a==='home'){mode='intro';modal='';render();return;}
+ if(a==='gallery'){mode='gallery';selected=-1;render();return;}
+ if(a==='closeAsset'){selected=-1;render();return;}
+ if(a==='back'){back();return;}
+ if(a==='finalChoice'){while(game.node!=='return'&&game.trail.length){const p=game.trail.pop();Object.assign(game,p);}modal='';save();render();return;}
+ if(a==='bag'){if(carrying){const id=carrying;carrying='';piece(id);}return;}
+ if(a==='observe'){modal='observe';notice='';render();return;}
+ if(a==='phone'){phone('feed');return;}
+ if(a==='video'){phone('video');return;}
+ if(a==='reply'){phone('reply');return;}
+ if(a==='notification'){phone('notification');return;}
+ if(a==='readNotification'){flag('notification');save();closeModal();return;}
+ if(a==='answer'||a==='heart'){flag('answered');flag(a==='answer'?'replied':'heart');save();closeModal();return;}
+ if(a==='closePhone'){closeModal();return;}
+ if(a==='feedTab'||a==='chatTab'){phone(a==='feedTab'?'feed':'chat');return;}
+ if(a==='scroll'){game.index=(game.index+1)%posts.length;save();render();return;}
+ if(a==='like'){game.likes.includes(game.index)?game.likes=game.likes.filter(x=>x!==game.index):game.likes.push(game.index);save();render();return;}
+ if(a==='sound'){modal='sound';render();return;}
+ if(a==='toggleSound'){sound.toggle().then(render);return;}
+}
 root.addEventListener('click',e=>{
  sound.unlock();
- const point=e.target.closest('[data-point]');if(point){detail=point.dataset.point;render();return;}
- const asset=e.target.closest('[data-asset]');if(asset){selectedAsset=Number(asset.dataset.asset);render();return;}
- const choice=e.target.closest('[data-choice]');
- if(choice){const c=story[game.node].choices[Number(choice.dataset.choice)];if(c)go(c.to,c.flags);return;}
- const b=e.target.closest('[data-act]');if(b)action(b.dataset.act);
+ const fruit=e.target.closest('[data-carry]');if(fruit){carrying=fruit.dataset.carry;render();return;}
+ const p=e.target.closest('[data-piece]');if(p){piece(p.dataset.piece);return;}
+ const a=e.target.closest('[data-asset]');if(a){selected=Number(a.dataset.asset);render();return;}
+ const c=e.target.closest('[data-choice]');if(c){const n=story[game.node],v=n.choices[Number(c.dataset.choice)];if(!v||!taskDone(n))return;
+ if(n.action==='video'&&!game.flags.includes('notification')||n.action==='reply'&&!game.flags.includes('answered'))return;
+ if(game.node==='start'){go(v.to,v.flags);phone('video');}else go(v.to,v.flags);return;}
+ const b=e.target.closest('[data-act]');if(b)act(b.dataset.act);
 });
+root.addEventListener('dragstart',e=>{const p=e.target.closest('[data-piece],[data-carry]');if(p)e.dataTransfer.setData('text/plain',p.dataset.piece||p.dataset.carry);});
+root.addEventListener('dragover',e=>{if(e.target.closest('.task-slots,.bag-hit'))e.preventDefault();});
+root.addEventListener('drop',e=>{if(e.target.closest('.task-slots,.bag-hit')){e.preventDefault();carrying='';piece(e.dataTransfer.getData('text/plain'));}});
 let touchY=null;
 root.addEventListener('touchstart',e=>{if(e.target.closest('.phone-post'))touchY=e.touches[0].clientY;},{passive:true});
-root.addEventListener('touchend',e=>{if(touchY!==null&&touchY-e.changedTouches[0].clientY>45)action('scroll');touchY=null;},{passive:true});
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(phoneOpen){closePhone();}else if(mode==='gallery'&&selectedAsset>=0){selectedAsset=-1;render();}else if(mode==='gallery'){action('backGallery');}else if(root.querySelector('.modal')&&!detail){root.querySelector('.modal')?.remove();render();}else if(detail){detail='';render();}else if(mode==='world')action('backStory');}});
+root.addEventListener('touchend',e=>{if(touchY!==null&&touchY-e.changedTouches[0].clientY>45)act('scroll');touchY=null;},{passive:true});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(modal)closeModal();else if(mode==='gallery')act('home');}});
 render();

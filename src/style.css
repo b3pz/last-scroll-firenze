@@ -44,3 +44,42 @@
 .world .marker{box-shadow:0 2px 12px #000a;background:#192433ef}
 .cover{background-image:var(--scene,url('/assets/scenes/casa.jpg'))}
 .nearby{padding:7px 12px;font-size:13px;pointer-events:auto}
+/* Cinematic chapter interface */
+.cinema{position:relative;height:100dvh;min-height:320px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:#182535}
+.cinema-bg,.cinema-shade{position:absolute;inset:0;pointer-events:none}
+.cinema-bg{background:var(--scene) center/cover no-repeat;transform-origin:var(--focus);transition:transform .65s ease}
+.cinema-bg.focused{transform:scale(1.18);background-position:var(--focus)}
+.cinema-shade{background:linear-gradient(0deg,#101722f5 0%,#101722d9 26%,#10172230 65%,#10172255 100%)}
+.cinema-head,.cinema-panel,.cinema-nav{position:relative;z-index:2;flex-shrink:0}
+.cinema-head{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(12px,3vw,40px);gap:10px}
+.cinema-head div{display:grid;gap:4px}.cinema-head small,.objective small,.task small{color:#edc588;font-size:11px;letter-spacing:.14em;font-weight:700}
+.cinema-head strong{font:clamp(18px,2.4vw,30px) Georgia,serif;text-shadow:0 2px 6px #000}
+.cinema-panel{margin:0 clamp(12px,4vw,64px);padding:clamp(14px,2.3vw,32px);width:min(760px,calc(100% - 24px));max-height:70dvh;overflow:auto;background:#111b28e8;border:1px solid #c49b6266;border-radius:18px}
+.cinema-panel h1{font:clamp(30px,5vw,62px)/1.05 Georgia,serif;margin:10px 0}
+.scene-text{font-size:clamp(16px,1.8vw,22px);line-height:1.5;margin:8px 0 16px}
+.objective{color:#ffe1ad;font-size:14px;line-height:1.4}.objective small{display:block;margin-bottom:3px}
+.hint,.feedback{font-size:14px;line-height:1.4;color:#e6d5bd}
+.cinema-nav{display:flex;justify-content:space-between;padding:10px clamp(12px,4vw,64px) max(10px,env(safe-area-inset-bottom));gap:8px}
+.cinema-nav button,.phone-trigger{background:#172332ed;color:#ffe3b5;border-color:#c49b62;font-size:13px;padding:9px 12px}
+.cinema-nav button:disabled,.cinema-panel button:disabled{opacity:.42;cursor:default}
+.cinema-actor{position:absolute;right:9%;bottom:18%;height:57%;max-width:38%;object-fit:contain;z-index:1;pointer-events:none;filter:drop-shadow(0 6px 12px #1118)}
+.task{border:1px solid #a48a65;border-radius:12px;padding:12px;margin:12px 0;background:#202d3c}
+.task-slots{display:flex;gap:8px;margin:8px 0}.task-slots span{flex:1;text-align:center;border:1px dashed #b79865;border-radius:8px;padding:8px;font-size:13px}
+.feedback{margin:8px 0 0}.reply-actions{flex-wrap:wrap}
+.cinematic-video{position:relative;background-size:cover;background-position:center}
+@media(max-width:600px){
+ .cinema-head{padding:10px 12px}.cinema-panel{max-height:66dvh;margin:0 10px;width:calc(100% - 20px);padding:12px}
+ .cinema-nav{padding:8px 10px max(8px,env(safe-area-inset-bottom))}.cinema-nav button,.cinema-panel button{font-size:13px;padding:9px 10px}
+ .cinema-actor{height:32%;bottom:43%;right:5%;max-width:45%}.scene-text{line-height:1.35;margin-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){.cinema-bg{transition:none}}
+.fruit-picture{position:relative;aspect-ratio:3/2;background:url('/assets/scenes/arance.jpg') center/cover;border-radius:10px;margin:8px 0;max-height:280px}
+.fruit-hit,.bag-hit{position:absolute;transform:translate(-50%,-50%);padding:4px 8px;border:2px solid #ffe1ad;background:#192334b8;color:#fff4df;box-shadow:0 2px 6px #0008;font-size:12px}
+.fruit-hit{border-radius:50%;min-width:30px;min-height:30px}.fruit-hit.selected{background:#d7a55f;color:#17202a}
+.bag-hit{left:82%;top:43%}
+.fruit-picture{width:min(100%,420px);height:auto;max-height:none;aspect-ratio:3/2}
+.observation{width:min(94vw,800px);max-height:94dvh;overflow:auto}
+.observation header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.observation-picture{position:relative;aspect-ratio:1672/941;background:url('/assets/scenes/futuro.jpg') center/cover;border-radius:10px}
+.observation-picture button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:36px;height:36px;padding:0;background:#172332df;color:#ffe3b5}
+.observation-picture button:disabled{background:#d7a55f;color:#17202a}
