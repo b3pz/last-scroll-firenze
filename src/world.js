@@ -1,12 +1,12 @@
-import {createRenderer} from './renderer.js?v=7';
+import {createRenderer} from './renderer.js?v=8';
 // Grid-based first-person renderer with perspective, depth and solid walls.
 const maps={
  casa:[
- '111111111111','100000000001','100000000001','100011000001',
- '100000000001','100000110001','100000000001','100000000001','111111111111'],
+ '111111111111','100000000001','100000000001','100000010001',
+ '100000000001','100000000001','100000000001','100000000001','111111111111'],
  ricordo:[
- '111111111111','100000000001','100000000001','100011000001',
- '100000000001','100000110001','100000000001','100000000001','111111111111'],
+ '111111111111','100000000001','100000000001','100000010001',
+ '100000000001','100000000001','100000000001','100000000001','111111111111'],
  street:[
  '1111111111111111','1000000000000001','1011100111100001',
  '1000000000000001','1000000000000001','1000111000111001',
@@ -41,11 +41,13 @@ function texture(kind){
   }
   g.fillStyle='#503e32';g.beginPath();g.arc(32,55,8,Math.PI,0);g.fillRect(24,55,16,9);g.fill();
  }else{
-  g.fillStyle='#674a36';g.fillRect(0,50,64,5);g.fillRect(0,60,64,4);
-  g.fillStyle='#4b3b32';g.fillRect(16,12,30,30);
-  g.fillStyle='#83a8b8';g.fillRect(19,15,24,24);
-  g.fillStyle='#684d39';g.fillRect(30,15,3,24);g.fillRect(19,26,24,3);
-  g.fillStyle='#e7bb76';g.fillRect(14,42,34,3);
+  g.fillStyle='#c9a981';g.fillRect(0,0,64,64);
+  g.fillStyle='#b79873';
+  for(let y=5;y<49;y+=10)for(let x=(y%20?4:9);x<64;x+=10){
+   g.beginPath();g.ellipse(x,y,1,2.4,0,0,Math.PI*2);g.fill();
+  }
+  g.fillStyle='#77553b';g.fillRect(0,50,64,14);
+  g.fillStyle='#9a714c';g.fillRect(0,50,64,3);g.fillRect(0,60,64,2);
  }
  const data=g.getImageData(0,0,64,64).data;
  for(let i=0;i<data.length;i+=4){const n=(rand()-.5)*12;for(let j=0;j<3;j++)data[i+j]=clamp(data[i+j]+n,0,255);}
@@ -67,7 +69,7 @@ export function createWorld(canvas,markers,scene,onAction,camera,customPoints=[]
  let x=camera.x??2.5,y=camera.y??(kind==='street'?4:6.4),angle=camera.angle??0,pitch=camera.lookPitch??0,frame,alive=true,last=0,drag=null;
  const keys=new Set(),held=new Set(), sprites=[];
  const load=(path,px,py,height)=>{const img=new Image();img.src='/assets/'+path;sprites.push({img,x:px,y:py,height});};
- if(kind==='street'){load('signora.png',5.5,3.8,1.45);load('characters/nico.png',10.5,3.5,1.45);}
+ if(kind==='street'){load('signora.png',5.5,3.8,1.75);load('characters/nico.png',10.5,3.5,1.75);}
  if(kind==='ricordo')load('characters/padre-lapo.png',7.5,3.5,1.6);
  if(kind==='futuro')load('characters/presenza.png',9.5,3.5,1.6);
  const points=(customPoints||[]).map(([id,,,label])=>({id,label,pos:locations[kind]?.[id]})).filter(p=>p.pos);
@@ -75,7 +77,11 @@ export function createWorld(canvas,markers,scene,onAction,camera,customPoints=[]
  const buttons=points.map(p=>{const b=document.createElement('button');b.className='marker';b.textContent=p.label;b.onclick=()=>onAction(p.id);markers.append(b);return b;});
  const renderer=createRenderer(canvas,map,kind,wall,floor);
  const ctx=renderer?null:canvas.getContext('2d');
- const solid=(a,b)=>map[Math.floor(b)]?.[Math.floor(a)]!=='0';
+ const obstacles=kind==='casa'||kind==='ricordo'
+  ?[[4.5,4.7,.95,.55],[9.5,2.2,.65,.65],[9.4,5.5,.4,.8]]
+  :[[4.5,2.2,.22,.22],[8.5,6.6,.22,.22],[13.5,3.1,.22,.22],[13.4,6.5,.65,.65]];
+ const solid=(a,b)=>map[Math.floor(b)]?.[Math.floor(a)]!=='0'||
+  obstacles.some(([x,y,w,d])=>Math.abs(a-x)<w&&Math.abs(b-y)<d);
  function advance(d){
   const nx=x+Math.cos(angle)*d,ny=y+Math.sin(angle)*d,r=.18;
   if(!solid(nx+r,y)&&!solid(nx-r,y)&&!solid(nx,y+r)&&!solid(nx,y-r))x=nx;

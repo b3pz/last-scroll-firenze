@@ -64,6 +64,63 @@ export function createRenderer(canvas,map,kind,wallPixels,floorPixels){
  }
  const wallBuffer=buffer(walls),floorBuffer=buffer(floor),ceilingBuffer=buffer(ceiling);
  const wallTex=texture(wallPixels),floorTex=texture(floorPixels),spriteBuffer=gl.createBuffer();buffers.push(spriteBuffer);
+
+ // Solid-color materials and three-dimensional furnishings.
+ const materials={},decor={};
+ const palette={wood:[111,66,38],gold:[236,178,78],green:[38,100,65],red:[153,43,38],cream:[225,199,151],dark:[54,40,33],glass:[102,148,171],light:[255,205,111]};
+ for(const [name,rgb] of Object.entries(palette)){
+  const pixels=new Uint8Array(64*64*4);
+  for(let i=0;i<pixels.length;i+=4)pixels.set([...rgb,255],i);
+  materials[name]=texture(pixels);decor[name]=[];
+ }
+ function box(mat,x,y,z,w,d,h){
+  const a=[x-w/2,y-d/2,z],b=[x+w/2,y-d/2,z],c=[x+w/2,y+d/2,z],e=[x-w/2,y+d/2,z];
+  const up=p=>[p[0],p[1],z+h],out=decor[mat];
+  quad(out,a,b,up(b),up(a),.88);quad(out,b,c,up(c),up(b),.73);
+  quad(out,c,e,up(e),up(c),.88);quad(out,e,a,up(a),up(e),.73);
+  quad(out,up(a),up(b),up(c),up(e),1);
+ }
+ function tree(x,y){
+  box('wood',x,y,0,.24,.24,.55);
+  for(let tier=0;tier<4;tier++){
+   const r=.83-tier*.16,z=.4+tier*.46,top=z+.9,out=decor.green;
+   const corners=[[x-r,y-r,z],[x+r,y-r,z],[x+r,y+r,z],[x-r,y+r,z]];
+   for(let j=0;j<4;j++)for(const p of [corners[j],corners[(j+1)%4],[x,y,top]])out.push(...p,0,0,.78+j*.06);
+   for(let j=0;j<4;j++){
+    const a=j*Math.PI/2+tier*.7;
+    box(j%2?'gold':'red',x+Math.cos(a)*r*.85,y+Math.sin(a)*r*.85,z+.18,.13,.13,.13);
+   }
+  }
+  box('gold',x,y,2.55,.18,.18,.22);
+  box('red',x+.6,y,.02,.4,.4,.35);box('gold',x+.6,y,.02,.06,.42,.36);
+ }
+ if(kind==='casa'||kind==='ricordo'){
+  box('wood',4.5,4.7,.78,1.8,1,.12);
+  for(const xx of [3.8,5.2])for(const yy of [4.35,5.05])box('wood',xx,yy,0,.11,.11,.78);
+  box('gold',4.5,4.7,.91,.32,.06,.38);
+  box('cream',4.5,4.65,.96,.23,.03,.24);
+  for(const xx of [3.8,5.2]){
+   box('wood',xx,3.8,.43,.48,.48,.09);box('wood',xx,3.57,.48,.48,.08,.54);
+   for(const dx of [-.17,.17])for(const dy of [-.17,.17])box('wood',xx+dx,3.8+dy,0,.07,.07,.43);
+  }
+  tree(9.5,2.2);
+  box('wood',9.4,5.5,0,.6,1.5,.85);
+  box('cream',9.4,5.5,.85,.58,1.48,.06);
+ }else{
+  for(const [x,y] of [[4.5,2.2],[8.5,6.6],[13.5,3.1]]){
+   box('dark',x,y,0,.15,.15,2.1);box('gold',x,y,2.1,.42,.42,.08);
+   box('light',x,y,2.18,.29,.29,.42);box('dark',x,y,2.6,.45,.45,.09);
+  }
+  tree(13.4,6.5);
+  for(let x=2;x<15;x+=.45){
+   const z=2.55-.18*Math.sin(x*1.6);
+   box('gold',x,2.05,z,.075,.075,.1);
+  }
+ }
+ const decorBuffers=Object.entries(decor).filter(([,v])=>v.length).map(([name,v])=>({b:buffer(v),count:v.length/6,t:materials[name]}));
+ const ceilingPixels=new Uint8Array(64*64*4);
+ for(let i=0;i<ceilingPixels.length;i+=4)ceilingPixels.set([180,153,119,255],i);
+ const ceilingTex=texture(ceilingPixels);
  const loaded=new Map();
  function draw(b,count,t){
   if(!count)return;
@@ -85,7 +142,8 @@ export function createRenderer(canvas,map,kind,wallPixels,floorPixels){
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
    gl.useProgram(program);gl.uniform2f(loc.eye,x,y);gl.uniform2f(loc.direction,dx,dy);
    gl.uniform1f(loc.pitch,p);gl.uniform1f(loc.aspect,w/h);gl.uniform1f(loc.outside,outside?1:0);gl.uniform1i(loc.image,0);
-   draw(floorBuffer,floor.length/6,floorTex);draw(ceilingBuffer,ceiling.length/6,wallTex);draw(wallBuffer,walls.length/6,wallTex);
+   draw(floorBuffer,floor.length/6,floorTex);draw(ceilingBuffer,ceiling.length/6,ceilingTex);draw(wallBuffer,walls.length/6,wallTex);
+   for(const item of decorBuffers)draw(item.b,item.count,item.t);
    for(const s of sprites){
     if(!s.img.complete||!s.img.naturalWidth)continue;
     if(!loaded.has(s.img))loaded.set(s.img,texture(s.img));
