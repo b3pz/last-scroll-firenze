@@ -1,6 +1,6 @@
-import {stepPlayer,canStand} from './chap1-world.js?v=22';
-import {apartmentRenderer} from './chap1-render.js?v=22';
-import {createAudio} from './audio.js?v=22';
+import {stepPlayer,canStand} from './chap1-world.js?v=23';
+import {apartmentRenderer} from './chap1-render.js?v=23';
+import {createAudio} from './audio.js?v=23';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -158,7 +158,16 @@ export function mountChapter(root,{resume=false,onHome}={}){
   if(modal)return;
   const k=e.key.toLowerCase();
   if(k==='e'){e.preventDefault();interact(selected);return;}
-  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);}
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+   e.preventDefault();keys.add(k);
+   // A quick key tap also moves, even if it falls between animation frames.
+   if(!e.repeat){
+    if(k==='arrowleft')p.yaw-=.10;
+    else if(k==='arrowright')p.yaw+=.10;
+    else stepPlayer(p,(k==='w'||k==='arrowup'?1:0)-(k==='s'||k==='arrowdown'?1:0),(k==='d'?1:0)-(k==='a'?1:0),.18);
+    dirty=true;
+   }
+  }
  }
  const keyUp=e=>keys.delete(e.key.toLowerCase());
  function rotateView(dx,dy){p.yaw+=dx;p.pitch=Math.max(-1.1,Math.min(1.1,p.pitch-dy));dirty=true;}

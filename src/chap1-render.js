@@ -1,4 +1,4 @@
-import {makeApartment,pane,wallPane} from './chap1-world.js?v=22';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=23';
 export function apartmentRenderer(canvas,assetBase='/assets/'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;
@@ -37,7 +37,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
    gl_FragColor=vec4(tex*(M>7.5?.92:1.),1.);return;
   }
   vec3 n=normalize(N),v=normalize(eye-P),base=C;
-  if(M>5.5){
+  if(M>5.5&&M<6.5){
    float a=1.-smoothstep(.28,.50,length(U-.5));
    if(a<.03)discard;
    gl_FragColor=vec4(.055,.032,.018,a*.42);return;
