@@ -1,5 +1,5 @@
-import {animationFiles,walkPose,frameAt} from './animation.js?v=10';
-import {createRenderer} from './renderer.js?v=10';
+import {animationFiles,walkPose,frameAt} from './animation.js?v=11';
+import {createRenderer} from './renderer.js?v=11';
 // Grid-based first-person renderer with perspective, depth and solid walls.
 const maps={
  casa:[
@@ -19,7 +19,7 @@ const maps={
 };
 const locations={
  casa:{foto:[4.5,4.7],finestra:[8.5,1.8]},
- ricordo:{},street:{arance:[5.5,3.8],nico:[10.5,3.5],fiume:[8.5,5.8]},
+ ricordo:{},street:{arance:[5.5,3.8],nico:[10.5,4.8],fiume:[8.5,5.8]},
  futuro:{}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -74,7 +74,7 @@ export function createWorld(canvas,markers,scene,onAction,camera,customPoints=[]
   const img=new Image();img.src='/assets/'+path;
   sprites.push({img,x:px,y:py,baseX:px,baseY:py,height,walk,offset,frames:walk?4:1,frame:0});
  };
- if(kind==='street'){load(animationFiles.teresa,5.5,3.8,1.75,true,0);load(animationFiles.nico,10.5,3.5,1.75,true,2.1);}
+ if(kind==='street'){load(animationFiles.teresa,5.5,3.8,1.75,true,0);load(animationFiles.nico,10.5,4.8,1.75,true,2.1);}
  if(kind==='ricordo'){load(animationFiles.padre,7.5,3.5,1.6,true,0);sprites.at(-1).gesture=true;}
  if(kind==='futuro'){load(animationFiles.presenza,9.5,3.5,1.6,true,0);sprites.at(-1).gesture=true;}
  const points=(customPoints||[]).map(([id,,,label])=>({id,label,pos:locations[kind]?.[id]})).filter(p=>p.pos);
