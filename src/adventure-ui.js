@@ -1,6 +1,6 @@
-import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=17';
-import {project,cameraHome,clamp} from './projection.js?v=17';
-import {createAudio} from './audio.js?v=17';
+import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=18';
+import {createSpatial,cameraStart,referencePoint,projectPoint,walk,look,clamp} from './spatial.js?v=18';
+import {createAudio} from './audio.js?v=18';
 const key='ultimo-scroll-depth-v1';
 const images={casa:'scenes/casa.jpg',cucina:'scenes/cucina.jpg',lungarno:'scenes/lungarno.jpg',portone:'scenes/portone.jpg',arance:'scenes/arance.jpg',futuro:'scenes/futuro.jpg',casaFutura:'depth/casa-futura.jpg',cena:'depth/brindisi.jpg'};
 const asset=(id,pose)=>'/assets/sprites/v2/'+id+'/'+pose+'.png';
@@ -10,25 +10,30 @@ const isEnd=n=>n.startsWith('ending');
 const labels=['Prologo','La presenza','Il ponte di papà','Firenze scorre','Il futuro','Prima di mezzanotte'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function mountAdventure(root,{resume=false,onHome}={}){
- let state=resume?(saved()||initial()):initial(),camera=cameraHome(),modal='',detail='',notice='',feedIndex=0,phoneTab='chat',selectedFruit='',bridgeStage='',focusTimer=0,drag=null,projection=null,pointsOpen=false,collapsed=false,swipeY=null;
+ let state=resume?(saved()||initial()):initial(),camera=cameraStart(),modal='',detail='',notice='',feedIndex=0,phoneTab='chat',selectedFruit='',bridgeStage='',focusTimer=0,drag=null,projection=null,pointsOpen=false,collapsed=false,swipeY=null;
  const sound=createAudio();
+ let canvas=document.createElement('canvas'),world=null,worldScene='',frame=0,last=0,alive=true,dragLook=null;
+ const keys=new Set(),held=new Set();
+ let paintedKey='';
+ const objectives={home:'Apri il telefono e scopri il video nel feed.',presence:'Parla con il Tempo e osserva due oggetti.',memory:'Ricostruisci il ponte di cartone sul tavolo.',street:'Incontra Teresa e Nico. Decidi se fermarti, poi raggiungi la piazza.',teresa:'Decidi come rispondere a Teresa.',teresaTalk:'Ascolta Teresa e scegli se aiutarla.',film:'Decidi cosa fare del video.',published:'Scegli se chiedere scusa.',fruit:'Raccogli le tre arance nella borsa.',nico:'Decidi come aiutare Nico.',nicoCall:'Chiama la sorella di Nico.',nicoWait:'Torna sul Lungarno.',future:'Osserva la madre, il disegno e l’orologio.',futureAnswer:'Rispondi al Tempo.',empty:'Torna al presente.',return:'Rispondi a Sara e scegli dove andare.'};
+
  const dispatch=e=>{state=transition(state,e);save(state);};
  const room=()=>rooms[state.node];
  const go=to=>{
   const before=state.node;dispatch({type:'go',to});
-  if(before!==state.node){camera=cameraHome();modal='';detail='';notice='';selectedFruit='';pointsOpen=false;collapsed=false;render();}
+  if(before!==state.node){camera=cameraStart();modal='';detail='';notice='';selectedFruit='';pointsOpen=false;collapsed=false;render();}
  };
  const close=()=>{modal='';detail='';notice='';selectedFruit='';render();};
  const open=(type,id='')=>{modal=type;detail=id;notice='';pointsOpen=false;render();};
  const back=()=>{
   const before=state.node;dispatch({type:'back'});
-  if(before!==state.node){camera=cameraHome();modal='';detail='';notice='';collapsed=false;pointsOpen=false;render();}
+  if(before!==state.node){camera=cameraStart();modal='';detail='';notice='';collapsed=false;pointsOpen=false;render();}
  };
  function actors(){
   let list=room().actors||[];
   if(state.node==='street'&&state.flags.helped)list=[];
   if(state.node==='endingStreet'&&(state.flags.helped||state.flags.published))list=[['teresa','parla',.67,.82,.39]];
-  return list.map(([id,pose,x,y,h])=>`<img class="depth-actor" src="${asset(id,pose)}" style="left:${x*100}%;top:${y*100}%;height:${h*100}%" alt="" aria-hidden="true">`).join('');
+  return list.map(([id,pose,x,y,h])=>`<img class="depth-actor" data-x="${x}" data-y="${y}" data-h="${h}" src="${asset(id,pose)}" style="left:${x*100}%;top:${y*100}%;height:${h*100}%" alt="" aria-hidden="true">`).join('');
  }
  function panel(){
   const r=room(),end=isEnd(state.node),result=end?endingText(state):null;
@@ -93,105 +98,117 @@ export function mountAdventure(root,{resume=false,onHome}={}){
  function render(){
   const r=room();
   root.innerHTML=`<main class="depth-game" ${modal?'inert':''}>
-  <div class="depth-viewport" aria-label="Scena esplorabile"><div class="depth-stage">
-    <img class="depth-background" src="/assets/${images[r.scene]}" alt="">
+  <div class="depth-viewport" aria-label="Scena esplorabile"><canvas class="spatial-canvas" aria-hidden="true"></canvas>
     ${actors()}
-    ${['casa','cucina','lungarno'].includes(r.scene)?`<img class="depth-front" src="/assets/depth/${r.scene}-front.png" alt="">`:''}
-  </div><div class="depth-markers"></div>${['lungarno','portone','futuro'].includes(r.scene)?'<div class="depth-snow" aria-hidden="true"></div>':''}</div>
-  <header class="depth-head"><div><small>L’ULTIMO SCROLL</small><strong>${r.time} · ${labels[r.chapter]}</strong></div><button data-ui="phone">▣ Telefono</button></header>
+    <div class="spatial-markers">${r.spots.map(p=>`<button class="depth-marker" data-spot="${p.id}" aria-label="${p.label}"><span>+</span><b>${p.label}</b></button>`).join('')}</div>
+  </div>
+  <header class="depth-head"><div><small>UNA VIGILIA A FIRENZE</small><strong>${r.time} · ${labels[r.chapter]}</strong></div><button data-ui="phone">▣ Telefono</button></header>
+  ${!isEnd(state.node)?`<aside class="spatial-goal"><small>OBIETTIVO</small> ${objectives[state.node]||''}<span>Trascina per guardare · Tieni premuto per camminare</span></aside>`:''}
   ${panel()}
   ${isEnd(state.node)?'':`<nav class="movement" aria-label="Movimento">
    <div><button data-move="left" aria-label="Guarda a sinistra">←</button><button data-move="right" aria-label="Guarda a destra">→</button></div>
-   <div><button data-move="back" ${camera.d<=0?'disabled':''}>Indietro ↓</button><button data-move="forward" ${camera.d>=1?'disabled':''}>Avanti ↑</button></div>
+   <div><button data-move="back">Indietro ↓</button><button data-move="forward">Avanti ↑</button></div>
    <button data-ui="points" aria-expanded="${pointsOpen}">Punti della scena</button>
   </nav>`}
   <footer class="depth-nav"><button data-ui="back" ${state.history.length?'':'disabled'}>← Scelta precedente</button><button data-ui="sound">♫ ${sound.enabled?'Suono attivo':'Suono'}</button><button data-ui="home">Menu</button></footer>
   ${pointsOpen?`<div class="point-list">${r.spots.map(p=>`<button data-spot="${p.id}">${p.label}</button>`).join('')}<button data-ui="points">Chiudi elenco</button></div>`:''}
   ${modal?'<div class="modal-inert"></div>':''}</main>${modalMarkup()}`;
-  setupViewport();paint();
+  setupSpatial(r);
   if(modal)root.querySelector('.depth-dialog button')?.focus({preventScroll:true});
   sound.setScene(['lungarno','portone','arance','futuro'].includes(r.scene)?'firenze':r.scene==='cucina'?'ricordo':'casa');
  }
- let observer;
- function setupViewport(){
-  observer?.disconnect();
+
+ function setupSpatial(r){
+  paintedKey='';
   const viewport=root.querySelector('.depth-viewport');if(!viewport)return;
-  observer=new ResizeObserver(()=>paint());observer.observe(viewport);
+  const placeholder=viewport.querySelector('canvas');placeholder.replaceWith(canvas);
+  if(!world){try{world=createSpatial(canvas,'/assets/'+images[r.scene]);}catch(e){console.warn('Vista spaziale non disponibile',e);}}
+  if(world&&worldScene!==r.scene){world.setImage('/assets/'+images[r.scene]);worldScene=r.scene;}
+  if(!world){canvas.hidden=true;viewport.style.backgroundImage='url(/assets/'+images[r.scene]+')';viewport.classList.add('spatial-fallback');}
   viewport.addEventListener('pointerdown',e=>{
    if(e.target.closest('button'))return;
-   drag={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y};
-   viewport.setPointerCapture(e.pointerId);
+   dragLook={x:e.clientX,y:e.clientY};viewport.setPointerCapture(e.pointerId);
   });
   viewport.addEventListener('pointermove',e=>{
-   if(!drag||!projection)return;
-   camera.x=clamp(drag.cx-(e.clientX-drag.x)/projection.sw,0,1);
-   camera.y=clamp(drag.cy-(e.clientY-drag.y)/projection.sh,0,1);paint();
+   if(!dragLook)return;
+   look(camera,(e.clientX-dragLook.x)*.004,-(e.clientY-dragLook.y)*.004);
+   dragLook={x:e.clientX,y:e.clientY};
   });
-  const stop=()=>{drag=null;};viewport.addEventListener('pointerup',stop);viewport.addEventListener('pointercancel',stop);
+  const stop=()=>{dragLook=null;};viewport.addEventListener('pointerup',stop);viewport.addEventListener('pointercancel',stop);
+  paintSpatial();
  }
- function paint(){
-  const viewport=root.querySelector('.depth-viewport'),stage=root.querySelector('.depth-stage'),markers=root.querySelector('.depth-markers');
-  if(!viewport||!stage||!markers)return;
+ function paintSpatial(){
+  const viewport=root.querySelector('.depth-viewport');if(!viewport)return;
   const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
-  projection=project(room().scene,w,h,camera);
-  const p=projection;
-  stage.style.width=p.w+'px';stage.style.height=p.h+'px';
-  stage.style.transform=`translate(${p.x}px,${p.y}px) scale(${p.scale})`;
-   stage.style.setProperty('--near-scale',String(1+camera.d*.16));
-  stage.style.setProperty('--near-x',((.5-camera.x)*-26)+'px');
-  const spots=room().spots;
-  markers.innerHTML=spots.map(s=>{
-   const [x,y]=p.point(s.x,s.y);
-   if(x<18||x>w-18||y<55||y>h-20)return '';
-   return `<button class="depth-marker" data-spot="${s.id}" style="left:${x}px;top:${y}px" aria-label="${s.label}"><span>+</span><b>${s.label}</b></button>`;
-  }).join('');
-  // Keep scene labels clear of the interface and the viewport edges.
-  const bounds=viewport.getBoundingClientRect();
-  const obstacles=[...root.querySelectorAll('.story-panel,.movement,.depth-nav,.point-list,.depth-head > *')].map(el=>el.getBoundingClientRect());
-  const overlaps=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
-  for(const marker of markers.querySelectorAll('.depth-marker')){
-   const rect=marker.getBoundingClientRect();
-   if(rect.left<bounds.left+4||rect.right>bounds.right-4||rect.top<bounds.top+4||rect.bottom>bounds.bottom-4||obstacles.some(o=>overlaps(rect,o))){marker.remove();continue;}
-   obstacles.push(rect);
+  const key=[camera.x,camera.z,camera.yaw,camera.pitch,w,h,world?.ready,world?.refAspect,state.node,modal,pointsOpen,collapsed].join('|');
+  if(key===paintedKey)return;paintedKey=key;
+  world?.render(camera);
+  const ref=world?.refAspect||1.5,aspect=w/h;
+  
+  const panel=root.querySelector('.story-panel')?.getBoundingClientRect();
+  const controls=root.querySelector('.movement')?.getBoundingClientRect();
+  for(const b of viewport.querySelectorAll('.depth-marker')){
+   const spot=room().spots.find(s=>s.id===b.dataset.spot);
+   if(!spot)continue;
+   const q=projectPoint(referencePoint(spot.x,spot.y,ref),camera,aspect,ref);
+   b.hidden=!q||q.x<.025||q.x>.975||q.y<.10||q.y>.93;
+   if(b.hidden)continue;
+   b.style.left=q.x* w+'px';b.style.top=q.y*h+'px';
+   const rect=b.getBoundingClientRect();
+   const overlap=o=>o&&rect.left<o.right&&rect.right>o.left&&rect.top<o.bottom&&rect.bottom>o.top;
+   b.style.visibility=overlap(panel)||overlap(controls)?'hidden':'visible';
+  }
+  for(const img of viewport.querySelectorAll('.depth-actor')){
+   const [u,v,height]=[Number(img.dataset.x),Number(img.dataset.y),Number(img.dataset.h)];
+   const foot=referencePoint(u,v,ref);
+   // Derive the height along the same vertical line as the feet.
+   const up=(1-2*(v-height))*.72,c=Math.cos(-.1),sn=Math.sin(-.1);
+   const topY=1.55+foot[2]*(up*c+sn)/(c-up*sn);
+   const bottom=projectPoint(foot,camera,aspect,ref),top=projectPoint([foot[0],topY,foot[2]],camera,aspect,ref);
+   img.hidden=!bottom||!top;
+   if(img.hidden)continue;
+   img.style.left=bottom.x*w+'px';img.style.top=bottom.y*h+'px';
+   img.style.height=Math.max(0,(bottom.y-top.y)*h)+'px';
   }
  }
  function move(dir){
-  clearTimeout(focusTimer);
-  const viewport=root.querySelector('.depth-viewport');viewport?.classList.add('moving');
-  setTimeout(()=>viewport?.classList.remove('moving'),220);
-  if(dir==='forward')camera.d=clamp(camera.d+.2,0,1);
-  if(dir==='back')camera.d=clamp(camera.d-.2,0,1);
-  if(dir==='back'&&camera.d===0)camera=cameraHome();
-  if(dir==='left')camera.x=clamp(camera.x-.10,0,1);
-  if(dir==='right')camera.x=clamp(camera.x+.10,0,1);
-  paint();
-  const backButton=root.querySelector('[data-move="back"]'),forward=root.querySelector('[data-move="forward"]');
-  if(backButton)backButton.disabled=camera.d<=0;if(forward)forward.disabled=camera.d>=1;
+  if(dir==='forward')walk(camera,1,0,.4);
+  if(dir==='back')walk(camera,-1,0,.4);
+  if(dir==='left')look(camera,-.15,0);
+  if(dir==='right')look(camera,.15,0);
+  paintSpatial();
+ }
+ function tick(t){
+  if(!alive)return;
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(!modal&&!document.hidden){
+   const has=(...ks)=>ks.some(k=>keys.has(k)||held.has(k));
+   const f=(has('w','ArrowUp','forward')?1:0)-(has('s','ArrowDown','back')?1:0);
+   const side=(has('d')?1:0)-(has('a')?1:0);
+   const turn=(has('ArrowRight','right')?1:0)-(has('ArrowLeft','left')?1:0);
+   if(f||side||turn){walk(camera,f,side,dt*1.7);look(camera,turn*dt*.9,0);}
+  }
+  paintSpatial();frame=requestAnimationFrame(tick);
  }
  function spotAction(id){
   const s=room().spots.find(p=>p.id===id);if(!s)return;
-  clearTimeout(focusTimer);root.querySelector('.depth-viewport')?.classList.add('focusing');camera={d:s.d,x:s.x,y:s.y};pointsOpen=false;
-  root.querySelector('.point-list')?.remove();paint();
-  const node=state.node;
-  focusTimer=setTimeout(()=>{
-   if(state.node!==node)return;
-   if(s.kind==='go'){go(s.to);return;}
-   if(s.kind==='phone'){dispatch({type:'inspect',id:s.id});phoneTab='chat';open('phone');return;}
-   if(s.kind==='call'){open('call');return;}
-   if(s.kind==='inspect'){dispatch({type:'inspect',id:s.id});open('inspect',s.id);return;}
-   if(s.kind==='observe'){dispatch({type:'observe',id:s.id});open('observe',s.id);return;}
-   if(s.kind==='fruit'){open('fruit');return;}
-   if(s.kind==='talk'){open('talk',s.id);return;}
-   if(s.kind==='bridge'){bridgeStage='';open('bridge');return;}
-  },360);
+  pointsOpen=false;root.querySelector('.point-list')?.remove();
+  if(s.kind==='go'){go(s.to);return;}
+  if(s.kind==='phone'){dispatch({type:'inspect',id:s.id});phoneTab='chat';open('phone');return;}
+  if(s.kind==='call'){open('call');return;}
+  if(s.kind==='inspect'){dispatch({type:'inspect',id:s.id});open('inspect',s.id);return;}
+  if(s.kind==='observe'){dispatch({type:'observe',id:s.id});open('observe',s.id);return;}
+  if(s.kind==='fruit'){open('fruit');return;}
+  if(s.kind==='talk'){open('talk',s.id);return;}
+  if(s.kind==='bridge'){bridgeStage='';open('bridge');}
  }
  function ui(a){
   clearTimeout(focusTimer);
   if(a==='close'){close();return;}
-  if(a==='home'){clearTimeout(focusTimer);observer?.disconnect();root.removeEventListener('click',click);window.removeEventListener('keydown',keyDown);onHome();return;}
-  if(a==='restart'){state=initial();save(state);camera=cameraHome();modal='';collapsed=false;render();return;}
+  if(a==='home'){clearTimeout(focusTimer);root.removeEventListener('click',click);window.removeEventListener('keydown',keyDown);onHome();return;}
+  if(a==='restart'){state=initial();save(state);camera=cameraStart();modal='';collapsed=false;render();return;}
   if(a==='back'){back();return;}
-  if(a==='finalChoice'){while(state.node!=='return'&&state.history.length)state=transition(state,{type:'back'});save(state);camera=cameraHome();modal='';render();return;}
+  if(a==='finalChoice'){while(state.node!=='return'&&state.history.length)state=transition(state,{type:'back'});save(state);camera=cameraStart();modal='';render();return;}
   if(a==='collapse'){collapsed=!collapsed;render();return;}
   if(a==='points'){pointsOpen=!pointsOpen;render();return;}
   if(a==='phone'){phoneTab='chat';open('phone');return;}
@@ -210,7 +227,7 @@ export function mountAdventure(root,{resume=false,onHome}={}){
   const b=e.target.closest('button');if(!b||b.disabled)return;sound.unlock();
   const d=b.dataset;
   if(d.spot){spotAction(d.spot);return;}
-  if(d.move){move(d.move);return;}
+  if(d.move){if(e.detail===0)move(d.move);return;}
   if(d.go){clearTimeout(focusTimer);go(d.go);return;}
   if(d.ui){ui(d.ui);return;}
   if(d.tab){phoneTab=d.tab;render();return;}
@@ -223,15 +240,21 @@ export function mountAdventure(root,{resume=false,onHome}={}){
  }
  function keyDown(e){
   if(e.key==='Escape'){if(modal)close();else if(pointsOpen){pointsOpen=false;render();}return;}
-  if(modal||isEnd(state.node)||/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)&&e.key===' ')return;
-  const dir=({ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'})[e.key];
-  if(dir){e.preventDefault();move(dir);}
+  if(modal||isEnd(state.node)||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();keys.add(e.key);}
  }
+ const keyUp=e=>keys.delete(e.key);
+ const clearKeys=()=>{keys.clear();held.clear();dragLook=null;};
+ const holdStart=e=>{const b=e.target.closest('[data-move]');if(b){held.add(b.dataset.move);b.setPointerCapture(e.pointerId);}};
+ const holdEnd=()=>held.clear();
+ root.addEventListener('pointerdown',holdStart);
+ root.addEventListener('pointerup',holdEnd);root.addEventListener('pointercancel',holdEnd);
+ window.addEventListener('keyup',keyUp);window.addEventListener('blur',clearKeys);
  root.addEventListener('click',click);window.addEventListener('keydown',keyDown);
  const swipeStart=e=>{if(e.target.closest('.feed-preview'))swipeY=e.touches[0].clientY;};
  const swipeEnd=e=>{if(swipeY!==null&&swipeY-e.changedTouches[0].clientY>45)ui('scroll');swipeY=null;};
  root.addEventListener('touchstart',swipeStart,{passive:true});root.addEventListener('touchend',swipeEnd,{passive:true});
- render();
- return ()=>{clearTimeout(focusTimer);observer?.disconnect();root.removeEventListener('click',click);root.removeEventListener('touchstart',swipeStart);root.removeEventListener('touchend',swipeEnd);window.removeEventListener('keydown',keyDown);};
+ render();frame=requestAnimationFrame(tick);
+ return ()=>{alive=false;cancelAnimationFrame(frame);world?.destroy();root.removeEventListener('pointerdown',holdStart);root.removeEventListener('pointerup',holdEnd);root.removeEventListener('pointercancel',holdEnd);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearKeys);clearTimeout(focusTimer);root.removeEventListener('click',click);root.removeEventListener('touchstart',swipeStart);root.removeEventListener('touchend',swipeEnd);window.removeEventListener('keydown',keyDown);};
 }
 export const hasAdventureSave=()=>!!saved();

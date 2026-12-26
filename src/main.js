@@ -1,16 +1,16 @@
-import {mountAdventure,hasAdventureSave} from './adventure-ui.js?v=17';
-import {assets} from './assets.js?v=17';
+import {mountAdventure,hasAdventureSave} from './adventure-ui.js?v=18';
+import {assets} from './assets.js?v=18';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';
 function home(){
  dispose?.();dispose=null;mode='home';
  root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title">
- <small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1>
- <p>Un’ora prima di mezzanotte. Firenze aspetta che tu alzi lo sguardo.</p>
+ <small>FIRENZE · VIGILIA DI NATALE</small><h1>Una vigilia<br><i>a Firenze</i></h1>
+ <p>Lapo ha promesso a Sara di esserci a mezzanotte. È il primo Natale senza papà. Gli resta un’ora per decidere come raggiungerla.</p>
  <div class="choices"><button data-menu="start">Inizia la storia →</button>
  ${hasAdventureSave()?'<button class="secondary" data-menu="resume">Riprendi</button>':''}
  <button class="secondary" data-menu="gallery">Galleria</button></div>
- <em>Avventura in prima persona · 2.5D</em></section></main>`;
+ <em>Avventura narrativa in prima persona</em></section></main>`;
 }
 function play(resume){mode='play';dispose=mountAdventure(root,{resume,onHome:home});}
 function gallery(){
