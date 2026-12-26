@@ -1,6 +1,6 @@
-import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=16';
-import {project,cameraHome,clamp} from './projection.js?v=16';
-import {createAudio} from './audio.js?v=16';
+import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=17';
+import {project,cameraHome,clamp} from './projection.js?v=17';
+import {createAudio} from './audio.js?v=17';
 const key='ultimo-scroll-depth-v1';
 const images={casa:'scenes/casa.jpg',cucina:'scenes/cucina.jpg',lungarno:'scenes/lungarno.jpg',portone:'scenes/portone.jpg',arance:'scenes/arance.jpg',futuro:'scenes/futuro.jpg',casaFutura:'depth/casa-futura.jpg',cena:'depth/brindisi.jpg'};
 const asset=(id,pose)=>'/assets/sprites/v2/'+id+'/'+pose+'.png';
@@ -145,6 +145,15 @@ export function mountAdventure(root,{resume=false,onHome}={}){
    if(x<18||x>w-18||y<55||y>h-20)return '';
    return `<button class="depth-marker" data-spot="${s.id}" style="left:${x}px;top:${y}px" aria-label="${s.label}"><span>+</span><b>${s.label}</b></button>`;
   }).join('');
+  // Keep scene labels clear of the interface and the viewport edges.
+  const bounds=viewport.getBoundingClientRect();
+  const obstacles=[...root.querySelectorAll('.story-panel,.movement,.depth-nav,.point-list,.depth-head > *')].map(el=>el.getBoundingClientRect());
+  const overlaps=(a,b)=>a.left<b.right+4&&a.right>b.left-4&&a.top<b.bottom+4&&a.bottom>b.top-4;
+  for(const marker of markers.querySelectorAll('.depth-marker')){
+   const rect=marker.getBoundingClientRect();
+   if(rect.left<bounds.left+4||rect.right>bounds.right-4||rect.top<bounds.top+4||rect.bottom>bounds.bottom-4||obstacles.some(o=>overlaps(rect,o))){marker.remove();continue;}
+   obstacles.push(rect);
+  }
  }
  function move(dir){
   clearTimeout(focusTimer);

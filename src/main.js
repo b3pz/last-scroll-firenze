@@ -1,5 +1,5 @@
-import {mountAdventure,hasAdventureSave} from './adventure-ui.js?v=16';
-import {assets} from './assets.js?v=16';
+import {mountAdventure,hasAdventureSave} from './adventure-ui.js?v=17';
+import {assets} from './assets.js?v=17';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';
 function home(){
