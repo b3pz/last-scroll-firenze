@@ -79,3 +79,7 @@
 @keyframes phone-rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @media(pointer:coarse),(max-width:900px){.chapter-keyhint{display:none}}
 @media(prefers-reduced-motion:reduce){.phone-device,.chapter-marker[data-target=phone]{animation:none!important}}
+
+.chapter-selecthint{margin-top:13px;font-size:11px;color:#c5ab8c}
+.chapter-world button:focus-visible{outline:2px solid #ffe2a5;outline-offset:3px;box-shadow:0 0 0 5px #d5aa6b33}
+@media(pointer:coarse),(max-width:700px){.chapter-selecthint{display:none}}

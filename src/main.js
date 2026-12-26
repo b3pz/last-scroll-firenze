@@ -1,4 +1,4 @@
-import {mountChapter,chapterSave} from './chap1.js?v=26';
+import {mountChapter,chapterSave} from './chap1.js?v=27';
 import {assets} from './assets.js?v=20';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';

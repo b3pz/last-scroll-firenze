@@ -1,7 +1,7 @@
-import {stepPlayer,canStand} from './chap1-world.js?v=26';
-import {apartmentRenderer} from './chap1-render.js?v=26';
-import {createAudio} from './audio.js?v=26';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer} from './chap1-controls.js?v=26';
+import {stepPlayer,canStand} from './chap1-world.js?v=27';
+import {apartmentRenderer} from './chap1-render.js?v=27';
+import {createAudio} from './audio.js?v=27';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=27';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -87,10 +87,11 @@ export function mountChapter(root,{resume=false,onHome}={}){
   }else if(modal==='unsupported'){
    title='Visuale 3D non disponibile';body='<p>Questo capitolo richiede WebGL. Prova un browser con accelerazione grafica attiva.</p>';buttons=btn('home','Menu');
   }
-  host.innerHTML=`<div class="chapter-shade"><section class="chapter-dialog" role="dialog" aria-modal="true" aria-label="${title}"><small>UNA VIGILIA A FIRENZE</small><h2>${title}</h2>${body}<div class="chapter-buttons">${buttons}</div></section></div>`;
+  host.innerHTML=`<div class="chapter-shade"><section class="chapter-dialog" role="dialog" aria-modal="true" aria-label="${title}"><small>UNA VIGILIA A FIRENZE</small><h2>${title}</h2>${body}<div class="chapter-buttons">${buttons}</div><div class="chapter-selecthint">Frecce per selezionare · Spazio per confermare</div></section></div>`;
   host.querySelector('button')?.focus({preventScroll:true});
  }
  function drawPhone(){
+  const focusAction=host.contains(document.activeElement)?document.activeElement?.dataset.ch:'';
   const posts=[
    ['@firenze.luci','Il Ponte Vecchio è ancora illuminato.','feed/ponte.jpg'],
    ['@insieme.ora','Una cena di quartiere cerca volontari.','feed/tavola.jpg'],
@@ -114,7 +115,8 @@ export function mountChapter(root,{resume=false,onHome}={}){
     <div class="phone-content">${phoneTab==='chat'?chat:feed}</div>
     <button class="phone-homebar" data-ch="close" aria-label="Riponi il telefono"><span></span></button>
    </div></section></div>`;
-  host.querySelector('button')?.focus({preventScroll:true});
+  const focus=focusAction?host.querySelector(`button[data-ch="${focusAction}"]`):null;
+  (focus||host.querySelector('button'))?.focus({preventScroll:true});
  }
  let swipeStart=null,lastWheel=0;
  function phoneTouchStart(e){if(e.target.closest('.phone-feed'))swipeStart=e.touches[0].clientY;}
@@ -184,8 +186,23 @@ export function mountChapter(root,{resume=false,onHome}={}){
  }
  function keyDown(e){
   if(e.key==='Escape'){if(modal&&!['intro','end','unsupported'].includes(modal))close();return;}
-  if(modal)return;
   const k=e.key.toLowerCase();
+  if(modal){
+   const controls=[...host.querySelectorAll('button:not(:disabled)')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+   if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+    e.preventDefault();
+    const current=controls.indexOf(document.activeElement);
+    const next=selectionIndex(controls.map(el=>el.getBoundingClientRect()),current,k);
+    controls[next]?.focus({preventScroll:false});return;
+   }
+   if(k==='tab'&&controls.length){
+    const i=controls.indexOf(document.activeElement);
+    if((e.shiftKey&&i<=0)||(!e.shiftKey&&i===controls.length-1)){
+     e.preventDefault();controls[e.shiftKey?controls.length-1:0].focus();
+    }
+   }
+   return;
+  }
   if(isActionKey(k)){e.preventDefault();if(!e.repeat&&!ended)interact(selected);return;}
   if(isGameKey(k)&&!ended){
    e.preventDefault();keys.add(k);
