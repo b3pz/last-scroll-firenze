@@ -1,4 +1,4 @@
-import {loadAtlas,directionView,walkFrame} from './character-motion.js?v=29';
+import {loadAtlas,directionView,walkFrame} from './character-motion.js?v=30';
 // Depth-tested camera-facing character with a ground-anchored position.
 export function spatialCharacter(gl,ready){
  const vert=`
