@@ -27,3 +27,15 @@
 .distance progress{width:100px;height:7px;accent-color:#e8bc78}
 .world .controls button{min-height:44px}
 @media(max-width:600px){.topbar{align-items:flex-start;gap:6px}.topbar .controls{justify-content:flex-end}.topbar button{font-size:12px;padding:8px}.world .bottom .controls{gap:6px}}
+.sprite-sheet{background-image:var(--sprite);background-repeat:no-repeat;background-size:400% 100%;background-position:0 0;aspect-ratio:3/4}
+@media(prefers-reduced-motion:no-preference){
+ .sprite-sheet{animation:sprite-frames .8s step-end infinite}
+ @keyframes sprite-frames{0%,24.99%{background-position:0 0}25%,49.99%{background-position:33.333% 0}50%,74.99%{background-position:66.667% 0}75%,100%{background-position:100% 0}}
+}
+.sprite-sheet.paused{animation-play-state:paused}
+.gallery-sprite{width:100%;max-height:145px;background-color:#182331;border-radius:6px;justify-self:center}
+.zoom-sprite{width:min(100%,360px);max-height:55dvh;margin:12px auto}
+.stage-art.sprite-sheet{height:48%;width:auto;aspect-ratio:3/4;background-size:400% 100%}
+@media(max-width:600px){.stage-art.sprite-sheet{height:30%}}
+.stage-art.sprite-sheet{filter:none}
+.gallery-sprite{width:min(100%,108px);max-height:none}

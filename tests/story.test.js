@@ -27,3 +27,15 @@ assert.match(phoneMarkup(phoneState,'chat'),/data-act="reply"/);
 assert.match(phoneMarkup({...phoneState,flags:['answered']},'chat'),/Arrivo, ti leggo/);
 assert.match(phoneMarkup(phoneState,'feed'),/data-act="closePhone"/);
 console.log('OK: feed, chat e chiusura del telefono verificati.');
+import {animationFiles,frameAt,walkPose} from '../src/animation.js';
+for(const path of Object.values(animationFiles))await access(new URL('../public/assets/'+path,import.meta.url));
+for(let t=0;t<20;t+=.05){
+ const p=walkPose(t);
+ assert.ok(p.progress>=0&&p.progress<=1);
+ assert.ok(Number.isInteger(p.frame)&&p.frame>=0&&p.frame<4);
+ if(!p.moving)assert.equal(p.frame,0);
+}
+assert.equal(frameAt(0),0);
+assert.equal(walkPose(3.2).progress,1);
+assert.equal(walkPose(6).progress,0);
+console.log('OK: 6 sprite sheet e cicli di camminata verificati.');

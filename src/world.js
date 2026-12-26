@@ -1,4 +1,5 @@
-import {createRenderer} from './renderer.js?v=9';
+import {animationFiles,walkPose,frameAt} from './animation.js?v=10';
+import {createRenderer} from './renderer.js?v=10';
 // Grid-based first-person renderer with perspective, depth and solid walls.
 const maps={
  casa:[
@@ -68,10 +69,14 @@ export function createWorld(canvas,markers,scene,onAction,camera,customPoints=[]
  const outdoor=kind==='street'||kind==='futuro';
  let x=camera.x??2.5,y=camera.y??(kind==='street'?4:6.4),angle=camera.angle??0,pitch=camera.lookPitch??0,frame,alive=true,last=0,drag=null;
  const keys=new Set(),held=new Set(), sprites=[];
- const load=(path,px,py,height)=>{const img=new Image();img.src='/assets/'+path;sprites.push({img,x:px,y:py,height});};
- if(kind==='street'){load('signora.png',5.5,3.8,1.75);load('characters/nico.png',10.5,3.5,1.75);}
- if(kind==='ricordo')load('characters/padre-lapo.png',7.5,3.5,1.6);
- if(kind==='futuro')load('characters/presenza.png',9.5,3.5,1.6);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const load=(path,px,py,height,walk=false,offset=0)=>{
+  const img=new Image();img.src='/assets/'+path;
+  sprites.push({img,x:px,y:py,baseX:px,baseY:py,height,walk,offset,frames:walk?4:1,frame:0});
+ };
+ if(kind==='street'){load(animationFiles.teresa,5.5,3.8,1.75,true,0);load(animationFiles.nico,10.5,3.5,1.75,true,2.1);}
+ if(kind==='ricordo'){load(animationFiles.padre,7.5,3.5,1.6,true,0);sprites.at(-1).gesture=true;}
+ if(kind==='futuro'){load(animationFiles.presenza,9.5,3.5,1.6,true,0);sprites.at(-1).gesture=true;}
  const points=(customPoints||[]).map(([id,,,label])=>({id,label,pos:locations[kind]?.[id]})).filter(p=>p.pos);
  markers.innerHTML='';
  const buttons=points.map(p=>{const b=document.createElement('button');b.className='marker';b.textContent=p.label;b.onclick=()=>onAction(p.id);markers.append(b);return b;});
@@ -113,6 +118,17 @@ export function createWorld(canvas,markers,scene,onAction,camera,customPoints=[]
   }
   camera.distance=clamp((x-2.5)/12,0,1);
   Object.assign(camera,{x,y,angle,lookPitch:pitch});
+  for(const s of sprites){
+   if(!s.walk)continue;
+   if(s.gesture){s.frame=reduced?0:frameAt(t/1000);continue;}
+   const pose=walkPose(t/1000,s.offset);
+   s.x=s.baseX+(reduced?0:(pose.progress-.5)*.8);
+   s.frame=reduced?0:pose.frame;s.reverse=!reduced&&pose.reverse;
+  }
+  for(const p of points){
+   const actor=p.id==='arance'?sprites[0]:p.id==='nico'?sprites[1]:null;
+   if(actor)p.pos=[actor.x,actor.y];
+  }
   if(renderer){
    renderer.render(x,y,angle,pitch,sprites);
    const cw=canvas.clientWidth,ch=canvas.clientHeight;
@@ -169,12 +185,13 @@ export function createWorld(canvas,markers,scene,onAction,camera,customPoints=[]
   const sorted=sprites.map(s=>({...s,...project(s.x,s.y)})).sort((a,b)=>b.depth-a.depth);
   for(const s of sorted){
    if(s.depth<=.2||!s.img.complete||!s.img.naturalWidth)continue;
-   const sh=H*s.height/s.depth,sw=sh*s.img.naturalWidth/s.img.naturalHeight;
+   const sh=H*s.height/s.depth,fw=s.img.naturalWidth/(s.frames||1),sw=sh*fw/s.img.naturalHeight;
    const left=s.screen-sw/2,bot=horizon+H*.52/s.depth;
    for(let col=Math.max(0,Math.floor(left));col<Math.min(W,left+sw);col++){
     if(z[col]<=s.depth)continue;
-    const u=clamp((col-left)/sw*s.img.naturalWidth,0,s.img.naturalWidth-1);
-    g.drawImage(s.img,u,0,Math.max(1,s.img.naturalWidth/sw),s.img.naturalHeight,col,bot-sh,1,sh);
+    const fraction=clamp((col-left)/sw,0,.999);
+    const u=((s.reverse?1-fraction:fraction)+(s.frame||0))*fw;
+    g.drawImage(s.img,u,0,Math.max(1,fw/sw),s.img.naturalHeight,col,bot-sh,1,sh);
    }
   }
   const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);

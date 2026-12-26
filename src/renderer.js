@@ -170,10 +170,10 @@ export function createRenderer(canvas,map,kind,wallPixels,floorPixels){
    for(const s of sprites){
     if(!s.img.complete||!s.img.naturalWidth)continue;
     if(!loaded.has(s.img))loaded.set(s.img,texture(s.img));
-    const sw=s.height*s.img.naturalWidth/s.img.naturalHeight/2,rx=-dy*sw,ry=dx*sw;
+    const frames=s.frames||1,sw=s.height*(s.img.naturalWidth/frames)/s.img.naturalHeight/2,rx=-dy*sw,ry=dx*sw;
     const a=[s.x-rx,s.y-ry,0],b=[s.x+rx,s.y+ry,0],c=[s.x+rx,s.y+ry,s.height],d=[s.x-rx,s.y-ry,s.height],v=[];
     // Image rows run from top to bottom.
-    for(const [pt,u,vv] of [[a,0,1],[b,1,1],[c,1,0],[a,0,1],[c,1,0],[d,0,0]])v.push(...pt,u,vv,1);
+    for(const [pt,u,vv] of [[a,0,1],[b,1,1],[c,1,0],[a,0,1],[c,1,0],[d,0,0]])v.push(...pt,((s.frame||0)+(s.reverse?1-u:u))/frames,vv,1);
     gl.bindBuffer(gl.ARRAY_BUFFER,spriteBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);
     draw(spriteBuffer,6,loaded.get(s.img));
    }

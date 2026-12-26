@@ -1,12 +1,14 @@
-import {posts,phoneMarkup} from './phone.js?v=9';
-import {createWorld} from './world.js?v=9';
-import {story,chapters,getEnding} from './story.js?v=9';
-import {createAudio} from './audio.js?v=9';
-import {assets,sceneArt} from './assets.js?v=9';
+import {animatedArt,animationFiles} from './animation.js?v=10';
+import {posts,phoneMarkup} from './phone.js?v=10';
+import {createWorld} from './world.js?v=10';
+import {story,chapters,getEnding} from './story.js?v=10';
+import {createAudio} from './audio.js?v=10';
+import {assets,sceneArt} from './assets.js?v=10';
 const sound=createAudio();
 const key='ultimo-scroll-v2';
 const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],visited:[],previous:''});
 let phoneOpen=false,phoneView='feed',phoneReturn=null;
+const sceneAnimations={visitor:animationFiles.presenza,craft:animationFiles.padre,father:animationFiles.padre};
 let galleryFrom='intro',selectedAsset=-1;
 let game=fresh(),mode='intro',world=null,detail='',camera={turn:0,pitch:0,distance:0};
 const root=document.querySelector('#app');
@@ -42,12 +44,12 @@ function render(){
   root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte negli occhi di Lapo.</p><div class="choices"><button data-act="start">Entra nella storia →</button>${saved&&saved.node!=='end'?'<button class="secondary" data-act="resume">Riprendi</button>':''}<button class="secondary" data-act="gallery">Galleria asset</button></div><em>Avventura narrativa · 5 capitoli</em></section></main>`;return;
  }
  if(mode==='gallery'){
-  const groups={characters:'Personaggi',objects:'Oggetti',photos:'Foto del feed',scenes:'Scenari'};
+  const groups={characters:'Personaggi',objects:'Oggetti',photos:'Foto del feed',scenes:'Scenari',animations:'Animazioni'};
   root.innerHTML=`<main class="gallery"><header><div><small>ARCHIVIO VISIVO</small><h1>Galleria</h1></div><button data-act="backGallery">Torna</button></header>
-   ${Object.entries(groups).map(([key,label])=>`<section><h2>${label}</h2><div class="assetgrid">${assets.map((a,i)=>a.category===key?`<button class="assetcard" data-asset="${i}"><img loading="lazy" src="${a.path}" alt=""/><span>${a.name}</span></button>`:'').join('')}</div></section>`).join('')}</main>`;
+   ${Object.entries(groups).map(([key,label])=>`<section><h2>${label}</h2><div class="assetgrid">${assets.map((a,i)=>a.category===key?`<button class="assetcard" data-asset="${i}">${a.category==='animations'?animatedArt(a.path.split('/assets/').at(-1),'gallery-sprite'): `<img loading="lazy" src="${a.path}" alt=""/>`}<span>${a.name}</span></button>`:'').join('')}</div></section>`).join('')}</main>`;
   if(selectedAsset>=0){
    const a=assets[selectedAsset],el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');
-   el.innerHTML=`<section class="panel assetzoom"><h2>${a.name}</h2><img src="${a.path}" alt="${a.name}"/><button data-act="closeAsset">Chiudi</button></section>`;root.append(el);
+   el.innerHTML=`<section class="panel assetzoom"><h2>${a.name}</h2>${a.category==='animations'?animatedArt(a.path.split('/assets/').at(-1),'zoom-sprite'): `<img src="${a.path}" alt="${a.name}"/>`}<button data-act="closeAsset">Chiudi</button></section>`;root.append(el);
   }
   return;
  }
@@ -71,7 +73,7 @@ function render(){
  const feed=null;
  root.innerHTML=`<main class="story" style="--scene:url('/assets/${n.place}.png')">
  <div class="storyshade"></div>
- ${sceneArt[game.node]?`<img class="stage-art ${sceneArt[game.node].startsWith('objects/')?'object-art':''}" src="/assets/${sceneArt[game.node]}" alt="" aria-hidden="true"/>`:''}
+ ${sceneAnimations[game.node]?animatedArt(sceneAnimations[game.node],'stage-art'):sceneArt[game.node]?`<img class="stage-art ${sceneArt[game.node].startsWith('objects/')?'object-art':''}" src="/assets/${sceneArt[game.node]}" alt="" aria-hidden="true"/>`:''}
  <header class="chapter"><div><span>CAPITOLO ${n.chapter+1} / 5</span><strong>${chapters[n.chapter]}</strong></div><button data-act="phone" class="phone-trigger">▣ Telefono</button></header>
  <section class="narration ${feed?'with-feed':''}">
  ${feed?`<div class="feedcard"><div class="feedimage" style="background-image:url('/assets/feed/${game.index%2===0?'ponte':'tavola'}.jpg')"></div><div><small>${feed[0]}</small><h3>${feed[1]}</h3><p>${feed[2]}</p><div class="choices"><button data-act="like" aria-label="Mi piace">${game.likes.includes(game.index)?'♥':'♡'}</button><button data-act="scroll">Scorri ↑</button></div></div></div>`:''}

@@ -7,7 +7,10 @@ export const assets=[
  ['objects','Sacchetto del dolce','objects/dolce.png'],['objects','Disegno del ponte','objects/disegno.png'],
  ['photos','Ponte Vecchio · feed','feed/ponte.jpg'],['photos','Tavola di Natale · feed','feed/tavola.jpg'],
  ['scenes','Casa di Lapo','casa.png'],['scenes','Lungarno','firenze.png'],
- ['scenes','La cucina di allora','ricordo.png'],['scenes','Piazza della Signoria','futuro.png'],['scenes','La cena','cena.jpg']
+ ['scenes','La cucina di allora','ricordo.png'],['scenes','Piazza della Signoria','futuro.png'],['scenes','La cena','cena.jpg'],
+ ['animations','Teresa · cammino','animations/teresa.png'],['animations','Nico · cammino','animations/nico.png'],
+ ['animations','Sara · cammino','animations/sara.png'],['animations','Lapo · cammino','animations/lapo.png'],
+ ['animations','Presenza · gesti','animations/presenza.png'],['animations','Papà e Lapo · gesti','animations/padre.png']
 ].map(([category,name,file])=>({category,name,path:'/assets/'+file}));
 export const sceneArt={
  room:'objects/foto.png',message:'characters/sara.png',visitor:'characters/presenza.png',
