@@ -1,0 +1,93 @@
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#fff4df;font-family:system-ui,sans-serif;overflow:hidden}button{font:inherit;cursor:pointer;border:1px solid #e8bc78;border-radius:12px;padding:12px 18px;background:#d7a55f;color:#17202a;font-weight:650;touch-action:manipulation}button:focus-visible{outline:3px solid white;outline-offset:3px}.cover,.world{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden}.cover{display:flex;align-items:center;background:#182535 url('/assets/casa.png') center/cover no-repeat}.veil{position:absolute;inset:0;background:linear-gradient(90deg,#09101be8,#09101b44)}.title{position:relative;width:min(90%,1000px);margin:auto;padding:20px}.title h1{font:clamp(64px,12vw,150px)/.85 Georgia,serif;letter-spacing:-.07em;margin:28px 0}.title i{color:#e8bc78;font-weight:400}.title p,.panel p{font-size:clamp(17px,2vw,22px);line-height:1.5}.title small,.panel small,.topbar small{letter-spacing:.18em;color:#edc588;font-size:12px;font-weight:700}.title em{display:block;margin-top:18px;font-size:12px;color:#c5c6cb}.world canvas,.markers{position:absolute;inset:0;width:100%;height:100%}.world canvas{touch-action:none;cursor:grab}.world canvas:active{cursor:grabbing}.markers{pointer-events:none}.marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:#182332e8;color:#ffe0a6;border:1px solid #e8bc78;border-radius:24px;padding:9px 13px;font-size:13px;white-space:nowrap;box-shadow:0 2px 12px #0008}.marker[hidden]{display:none}.topbar,.bottom{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px max(16px,env(safe-area-inset-left));pointer-events:none}.topbar{top:0;background:linear-gradient(#101722cc,transparent)}.topbar strong,.topbar small{display:block}.topbar strong{font:22px Georgia,serif;margin-top:4px}.topbar button,.controls button{pointer-events:auto;background:#172332df;color:#ffe3b5;border-color:#c49b62}.bottom{bottom:0;flex-direction:column;align-items:flex-start;background:linear-gradient(transparent,#101722dd);padding-bottom:max(14px,env(safe-area-inset-bottom))}.bottom p{font-size:12px;margin:12px 0;color:#e5ded2}.controls,.choices{display:flex;flex-wrap:wrap;gap:8px}.overlay{position:fixed;inset:0;z-index:5;background:#0b111bbd;display:flex;align-items:center;justify-content:center;padding:12px}.phone{width:min(380px,94vw);height:min(730px,94dvh);border:7px solid #30333a;border-radius:34px;background:#111720;box-shadow:0 16px 70px #080c13;display:flex;flex-direction:column;overflow:hidden}.phone header,.phone footer{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:6px}.phone header span{font-size:12px}.phone article{flex:1;position:relative;min-height:0;background:#233248}.postart{position:absolute;inset:0;background-position:center;background-size:cover}.posttext{position:absolute;bottom:0;padding:40px 18px 16px;width:100%;background:linear-gradient(transparent,#10151ded)}.posttext h2,.panel h2{margin:6px 0;font:clamp(28px,5vw,42px) Georgia,serif}.posttext p{margin:0}.phone footer button{font-size:13px;padding:9px}.closephone{border-radius:0;border:0;background:#263344;color:#fff4df;padding:10px}.panel{background:#15202e;border:1px solid #a48a65;border-radius:20px;padding:24px;width:min(94vw,480px)}.centered{position:relative;margin:auto}.modal{z-index:6}.choices button{font-size:15px}.panel h2{margin:14px 0}@media(max-width:600px){.topbar strong{font-size:18px}.controls button{padding:9px 12px}.marker{font-size:11px;padding:7px 9px}.title{margin:0 5%}.bottom p{font-size:11px}}@media(prefers-reduced-motion:no-preference){.panel{animation:appear .3s ease-out}@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}}
+.cover{background-image:var(--scene,url('/assets/casa.png'))}.story{position:relative;height:100vh;height:100dvh;background:#182535 var(--scene) center/cover no-repeat;overflow:auto;display:flex;flex-direction:column;justify-content:flex-end}.storyshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#101722fa 0%,#101722d9 24%,#10172230 65%,#10172260 100%)}.chapter,.narration,.storynav{position:relative;z-index:1}.chapter{position:absolute;top:0;left:0;padding:20px max(20px,4vw);display:grid;gap:4px}.chapter span,.narration small{color:#edc588;font-size:12px;letter-spacing:.16em;font-weight:700}.chapter strong{font:22px Georgia,serif}.narration{width:min(900px,100%);padding:24px max(20px,4vw)}.narration h1{font:clamp(34px,6vw,72px)/1.02 Georgia,serif;margin:8px 0 12px}.narration p{font-size:clamp(16px,2.1vw,22px);line-height:1.55;max-width:760px;margin:0 0 18px}.choices{display:flex;flex-wrap:wrap;gap:9px}.secondary,.storynav button{background:#172332df;color:#ffe3b5;border-color:#c49b62}.storynav{display:flex;justify-content:space-between;padding:0 max(20px,4vw) max(14px,env(safe-area-inset-bottom))}.storynav button{font-size:12px;padding:8px 12px}.storynav button:disabled{opacity:.35;cursor:default}.feedcard{display:flex;gap:14px;background:#162130ed;border:1px solid #a48a65;border-radius:15px;overflow:hidden;padding:10px;margin-bottom:14px;max-width:540px}.feedimage{width:32%;min-height:110px;background-size:cover;background-position:center;border-radius:8px}.feedcard h3{margin:4px 0;font:22px Georgia,serif}.feedcard p{font-size:14px;margin:0 0 6px}.feedcard button{padding:6px 12px;font-size:13px}.with-feed{padding-top:90px}.centered .choices{margin-top:16px}@media(max-width:600px){.narration{padding:14px 18px}.narration p{line-height:1.4;margin-bottom:12px}.narration button{font-size:14px;padding:10px 12px}.chapter{padding:12px 18px}.storynav{padding:0 18px max(10px,env(safe-area-inset-bottom))}.story{background-position:center}.feedcard{gap:8px}.feedcard h3{font-size:17px}.feedimage{min-height:80px}}
+.story{justify-content:flex-start}.story .chapter{position:relative;flex-shrink:0}.narration{margin-top:auto;flex-shrink:0}.storynav{flex-shrink:0}.with-feed{padding-top:14px}
+.volume{display:grid;gap:8px;margin:20px 0;color:#ffe3b5}.volume input{width:100%;accent-color:#d7a55f}.storynav .choices{justify-content:flex-end}.storynav{gap:6px}.storynav button{white-space:nowrap}.story{background-attachment:fixed}
+@media(prefers-reduced-motion:no-preference){.story{animation:scene-in .45s ease-out}@keyframes scene-in{from{opacity:.55}to{opacity:1}}}
+.stage-art{position:absolute;z-index:0;right:5%;top:10%;height:48%;max-width:43%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 18px #090e1677)}.stage-art.object-art{height:27%;top:19%;right:10%}
+.gallery{height:100dvh;overflow:auto;background:#111b28;padding:clamp(16px,4vw,56px)}.gallery header{display:flex;justify-content:space-between;align-items:center}.gallery h1,.gallery h2{font-family:Georgia,serif}.gallery h1{font-size:clamp(40px,7vw,80px);margin:4px 0}.gallery small{color:#edc588;letter-spacing:.18em}.gallery section{margin:28px 0}.assetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}.assetcard{display:grid;gap:8px;align-content:start;background:#202d3c;color:#ffe3b5;padding:8px;border-color:#536070;text-align:left}.assetcard img{width:100%;height:145px;object-fit:contain;background:#182331;border-radius:6px}.assetcard span{font-size:13px}.assetzoom img{width:100%;height:min(55dvh,500px);object-fit:contain;background:#182331;border-radius:10px;margin:12px 0}.assetzoom{max-height:94dvh;overflow:auto}
+@media(max-width:600px){.stage-art{top:12%;height:30%;right:5%;max-width:55%}.stage-art.object-art{height:20%;top:18%}.assetcard img{height:120px}}
+/* The phone stays available throughout the story and exploration. */
+.chapter{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.chapter>div{display:grid;gap:4px}.chapter strong{display:block}
+.phone-trigger{background:#172332ed;color:#ffe3b5;padding:9px 13px;white-space:nowrap}
+.phone-overlay{z-index:10;background:#080e18d9}
+.phone header{padding:10px 12px}.phone header strong{letter-spacing:.14em;color:#edc588}
+.phone-tabs{display:flex;gap:6px;padding:4px 10px 10px}
+.phone-tabs button{flex:1;padding:8px;background:#263344;color:#ffe3b5;border-color:#536070}
+.phone-tabs button[aria-pressed=true]{border-color:#e8bc78;background:#455064}
+.phone .phone-post{flex:1;min-height:0;background-size:cover;background-position:center;touch-action:pan-y}
+.phone .posttext{color:white}.phone .phone-chat{flex:1;overflow:auto;padding:16px;background:#1d2938}
+.phone-chat p{background:#344256;border-radius:14px;padding:12px;line-height:1.45}
+.phone-chat .sent{background:#54432e;margin-left:20px}.phone-chat small{color:#edc588}
+.phone footer{padding:10px}.phone footer button{font-size:14px}
+.story{background-attachment:scroll}.narration{position:relative;background:linear-gradient(90deg,#101722eb,#101722a8);border-radius:16px;margin-left:clamp(12px,3vw,48px);width:min(850px,calc(100% - 24px))}
+.storynav{margin-top:10px}.story .chapter{flex-shrink:0}
+@media(max-width:600px){.narration{margin-left:10px;width:calc(100% - 20px)}.chapter strong{font-size:18px}.phone-trigger{font-size:13px}.storynav{padding-left:12px;padding-right:12px}}
+.distance{display:flex;align-items:center;gap:8px;font-size:12px;color:#ffe3b5;margin-bottom:8px}
+.distance progress{width:100px;height:7px;accent-color:#e8bc78}
+.world .controls button{min-height:44px}
+@media(max-width:600px){.topbar{align-items:flex-start;gap:6px}.topbar .controls{justify-content:flex-end}.topbar button{font-size:12px;padding:8px}.world .bottom .controls{gap:6px}}
+.sprite-sheet{background-image:var(--sprite);background-repeat:no-repeat;background-size:400% 100%;background-position:0 0;aspect-ratio:3/4}
+@media(prefers-reduced-motion:no-preference){
+ .sprite-sheet{animation:sprite-frames .8s step-end infinite}
+ @keyframes sprite-frames{0%,24.99%{background-position:0 0}25%,49.99%{background-position:33.333% 0}50%,74.99%{background-position:66.667% 0}75%,100%{background-position:100% 0}}
+}
+.sprite-sheet.paused{animation-play-state:paused}
+.gallery-sprite{width:100%;max-height:145px;background-color:#182331;border-radius:6px;justify-self:center}
+.zoom-sprite{width:min(100%,360px);max-height:55dvh;margin:12px auto}
+.stage-art.sprite-sheet{height:48%;width:auto;aspect-ratio:3/4;background-size:400% 100%}
+@media(max-width:600px){.stage-art.sprite-sheet{height:30%}}
+.stage-art.sprite-sheet{filter:none}
+.gallery-sprite{width:min(100%,108px);max-height:none}
+/* Painted scenes fill the viewport without geometric overlays. */
+.world canvas{background:#192334}
+.world .marker{box-shadow:0 2px 12px #000a;background:#192433ef}
+.cover{background-image:var(--scene,url('/assets/scenes/casa.jpg'))}
+.nearby{padding:7px 12px;font-size:13px;pointer-events:auto}
+/* Cinematic chapter interface */
+.cinema{position:relative;height:100dvh;min-height:320px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:#182535}
+.cinema-bg,.cinema-shade{position:absolute;inset:0;pointer-events:none}
+.cinema-bg{background:var(--scene) center/cover no-repeat;transform-origin:var(--focus);transition:transform .65s ease}
+.cinema-bg.focused{transform:scale(1.18);background-position:var(--focus)}
+.cinema-shade{background:linear-gradient(0deg,#101722f5 0%,#101722d9 26%,#10172230 65%,#10172255 100%)}
+.cinema-head,.cinema-panel,.cinema-nav{position:relative;z-index:2;flex-shrink:0}
+.cinema-head{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(12px,3vw,40px);gap:10px}
+.cinema-head div{display:grid;gap:4px}.cinema-head small,.objective small,.task small{color:#edc588;font-size:11px;letter-spacing:.14em;font-weight:700}
+.cinema-head strong{font:clamp(18px,2.4vw,30px) Georgia,serif;text-shadow:0 2px 6px #000}
+.cinema-panel{margin:0 clamp(12px,4vw,64px);padding:clamp(14px,2.3vw,32px);width:min(760px,calc(100% - 24px));max-height:70dvh;overflow:auto;background:#111b28e8;border:1px solid #c49b6266;border-radius:18px}
+.cinema-panel h1{font:clamp(30px,5vw,62px)/1.05 Georgia,serif;margin:10px 0}
+.scene-text{font-size:clamp(16px,1.8vw,22px);line-height:1.5;margin:8px 0 16px}
+.objective{color:#ffe1ad;font-size:14px;line-height:1.4}.objective small{display:block;margin-bottom:3px}
+.hint,.feedback{font-size:14px;line-height:1.4;color:#e6d5bd}
+.cinema-nav{display:flex;justify-content:space-between;padding:10px clamp(12px,4vw,64px) max(10px,env(safe-area-inset-bottom));gap:8px}
+.cinema-nav button,.phone-trigger{background:#172332ed;color:#ffe3b5;border-color:#c49b62;font-size:13px;padding:9px 12px}
+.cinema-nav button:disabled,.cinema-panel button:disabled{opacity:.42;cursor:default}
+.cinema-actor{position:absolute;right:9%;bottom:18%;height:57%;max-width:38%;object-fit:contain;z-index:1;pointer-events:none;filter:drop-shadow(0 6px 12px #1118)}
+.task{border:1px solid #a48a65;border-radius:12px;padding:12px;margin:12px 0;background:#202d3c}
+.task-slots{display:flex;gap:8px;margin:8px 0}.task-slots span{flex:1;text-align:center;border:1px dashed #b79865;border-radius:8px;padding:8px;font-size:13px}
+.feedback{margin:8px 0 0}.reply-actions{flex-wrap:wrap}
+.cinematic-video{position:relative;background-size:cover;background-position:center}
+@media(max-width:600px){
+ .cinema-head{padding:10px 12px}.cinema-panel{max-height:66dvh;margin:0 10px;width:calc(100% - 20px);padding:12px}
+ .cinema-nav{padding:8px 10px max(8px,env(safe-area-inset-bottom))}.cinema-nav button,.cinema-panel button{font-size:13px;padding:9px 10px}
+ .cinema-actor{height:32%;bottom:43%;right:5%;max-width:45%}.scene-text{line-height:1.35;margin-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){.cinema-bg{transition:none}}
+.fruit-picture{position:relative;aspect-ratio:3/2;background:url('/assets/scenes/arance.jpg') center/cover;border-radius:10px;margin:8px 0;max-height:280px}
+.fruit-hit,.bag-hit{position:absolute;transform:translate(-50%,-50%);padding:4px 8px;border:2px solid #ffe1ad;background:#192334b8;color:#fff4df;box-shadow:0 2px 6px #0008;font-size:12px}
+.fruit-hit{border-radius:50%;min-width:30px;min-height:30px}.fruit-hit.selected{background:#d7a55f;color:#17202a}
+.bag-hit{left:82%;top:43%}
+.fruit-picture{width:min(100%,420px);height:auto;max-height:none;aspect-ratio:3/2}
+.observation{width:min(94vw,800px);max-height:94dvh;overflow:auto}
+.observation header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.observation-picture{position:relative;aspect-ratio:1672/941;background:url('/assets/scenes/futuro.jpg') center/cover;border-radius:10px}
+.observation-picture button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:36px;height:36px;padding:0;background:#172332df;color:#ffe3b5}
+.observation-picture button:disabled{background:#d7a55f;color:#17202a}
+.cinema-actor.sprite-sheet{width:auto;aspect-ratio:3/4;background-size:400% 100%;filter:none;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .cinema-actor.sprite-sheet.arrival{animation:sprite-frames .8s step-end 2,teresa-arrive 1.6s ease-out 1}
+ @keyframes teresa-arrive{from{transform:translateX(24px)}to{transform:translateX(0)}}
+}
+.gallery-filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.gallery-filters button{background:#202d3c;color:#ffe3b5;padding:8px 13px;border-color:#536070}
+.gallery-filters button[aria-pressed=true]{background:#d7a55f;color:#17202a;border-color:#e8bc78}
