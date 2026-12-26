@@ -4,9 +4,9 @@ const colors={
  plaster:[.58,.44,.29],wood:[.29,.15,.075],trim:[.39,.22,.11],floor:[.47,.25,.15],
  cream:[.72,.59,.41],fabric:[.39,.29,.21],red:[.46,.085,.055],green:[.09,.24,.13],
  gold:[.85,.57,.23],dark:[.09,.065,.045],paper:[.82,.73,.53],light:[1,.70,.30],
- glass:[.18,.27,.32],blue:[.10,.19,.28]
+ fairy:[1,.64,.20],glass:[.18,.27,.32],blue:[.10,.19,.28]
 };
-const mats={plaster:1,wood:2,trim:2,floor:2,fabric:3,red:3,green:3,cream:1,gold:4,light:5};
+const mats={plaster:1,wood:2,trim:2,floor:2,fabric:3,red:3,green:3,cream:1,gold:4,light:5,fairy:9};
 const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
 const rotate=(v,a)=>[v[0]*Math.cos(a)+v[2]*Math.sin(a),v[1],-v[0]*Math.sin(a)+v[2]*Math.cos(a)];
 export const limits={minX:-3.8,maxX:3.8,minZ:-3.8,maxZ:3.8};
@@ -200,7 +200,7 @@ export function makeApartment({doorOnly=false}={}){
   }
   for(let j=0;j<7;j++){
    const a=j/7*Math.PI*2+tier*.8,xx=2.85+Math.cos(a)*r*.82,zz=2.1+Math.sin(a)*r*.82;
-   sphere(j%3===0?'red':j%3===1?'gold':'light',xx,y+.10+rand()*.12,zz,.043+rand()*.025);
+   sphere(j%3===0?'red':j%3===1?'gold':'fairy',xx,y+.10+rand()*.12,zz,.043+rand()*.025);
   }
  }
  sphere('light',2.85,3.03,2.1,.085,1.4);

@@ -25,7 +25,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  const fs=`
  precision highp float;
  varying vec3 P,N,C;varying vec2 U;varying float M;
- uniform vec3 eye;uniform sampler2D image;uniform float textured;uniform vec2 crop;
+ uniform vec3 eye;uniform sampler2D image;uniform float textured;uniform vec2 crop;uniform float clockTime,weather;
  float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
  float noise(vec3 p){
   vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -41,6 +41,17 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  void main(){
   if(textured>.5){
    vec3 tex=texture2D(image,(U-.5)*crop+.5).rgb;
+   if(weather>.5){
+    for(int layer=0;layer<2;layer++){
+     float l=float(layer),density=24.+l*17.;
+     vec2 grid=U*vec2(density,density*.8)+vec2(clockTime*(.12+l*.08),-clockTime*(.45+l*.20));
+     vec2 cell=floor(grid),f=fract(grid);
+     float seed=hash(vec3(cell,l+8.));
+     vec2 center=vec2(.2+.6*seed,.2+.6*fract(seed*17.));
+     float flake=(1.-smoothstep(.025,.085,length(f-center)))*step(.32,seed);
+     tex=mix(tex,vec3(.85,.91,1.),flake*.65);
+    }
+   }
    gl_FragColor=vec4(tex*(M>7.5?.92:1.),1.);return;
   }
   vec3 n=normalize(N),v=normalize(eye-P),base=C;
@@ -49,7 +60,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
    if(a<.03)discard;
    gl_FragColor=vec4(.055,.032,.018,a*.42);return;
   }
-  if(M>7.5){
+  if(M>7.5&&M<8.5){
    vec2 u=U,edge=min(u,1.-u);float border=min(edge.x,edge.y);
    vec3 indigo=vec3(.11,.19,.22),rust=vec3(.47,.19,.12),sand=vec3(.68,.46,.25);
    base=rust;
@@ -91,6 +102,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
   float cornerAO=1.-.18*exp(-abs(3.12-P.y)*7.);
   vec3 c=base*light*floorAO*cornerAO;
   if(M>4.5&&M<5.5)c=base*1.55;
+  if(M>8.5)c=base*(1.55+.45*sin(clockTime*1.8+P.x*17.+P.y*11.));
   c=c/(c+vec3(.70));
   c=pow(c,vec3(.82));
   float fog=clamp(length(eye-P)*.012,0.,.16);
@@ -101,7 +113,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
  const loc=Object.fromEntries(['pos','normal','color','material','uv'].map(n=>[n,gl.getAttribLocation(program,n)]));
- const un=Object.fromEntries(['eye','angles','aspect','image','textured','crop','doorAngle'].map(n=>[n,gl.getUniformLocation(program,n)]));
+ const un=Object.fromEntries(['eye','angles','aspect','image','textured','crop','doorAngle','clockTime','weather'].map(n=>[n,gl.getUniformLocation(program,n)]));
  const buffers=[],textures=[];
  function buffer(data){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {b,count:data.length/12};}
  const room=buffer(makeApartment()),door=buffer(makeApartment({doorOnly:true}));
@@ -134,20 +146,20 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  }
  const api={
   onReady:null,
-  render(p,doorProgress=0){
+  render(p,doorProgress=0,clockTime=0){
    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
    const dpr=Math.min(devicePixelRatio||1,1.6);
    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.09,.07,.05,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);
    gl.uniform3f(un.eye,p.x,1.55,p.z);gl.uniform2f(un.angles,p.yaw,p.pitch);gl.uniform1f(un.aspect,w/h);
-   gl.uniform1i(un.image,0);gl.uniform1f(un.textured,0);
+   gl.uniform1i(un.image,0);gl.uniform1f(un.textured,0);gl.uniform1f(un.clockTime,clockTime);gl.uniform1f(un.weather,0);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.uniform1f(un.doorAngle,0);draw(room);
    gl.uniform1f(un.doorAngle,doorProgress*1.35);draw(door);gl.uniform1f(un.doorAngle,0);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.uniform1f(un.textured,1);
-   for(const item of panes){gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform2f(un.crop,...item.crop);draw(item);}
+   for(const [i,item] of panes.entries()){gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform1f(un.weather,i===0?1:0);gl.uniform2f(un.crop,...item.crop);draw(item);}
    gl.disable(gl.BLEND);
   },
   destroy(){dead=true;for(const b of buffers)gl.deleteBuffer(b);for(const t of textures)gl.deleteTexture(t);gl.deleteProgram(program);}

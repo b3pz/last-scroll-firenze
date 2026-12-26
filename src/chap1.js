@@ -1,7 +1,7 @@
-import {stepPlayer,canStand} from './chap1-world.js?v=25';
-import {apartmentRenderer} from './chap1-render.js?v=25';
-import {createAudio} from './audio.js?v=25';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer} from './chap1-controls.js?v=25';
+import {stepPlayer,canStand} from './chap1-world.js?v=26';
+import {apartmentRenderer} from './chap1-render.js?v=26';
+import {createAudio} from './audio.js?v=26';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer} from './chap1-controls.js?v=26';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -134,9 +134,9 @@ export function mountChapter(root,{resume=false,onHome}={}){
   if(d<.12)return null;
   return {x:w*(.5+side/(1.36*(w/h)*d)),y:h*(.5-up/(1.36*d)),dist:Math.hypot(rx,rz)};
  }
- function paint(){
+ function paint(time=0){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  renderer?.render(p,doorProgress);
+  renderer?.render(p,doorProgress,matchMedia('(prefers-reduced-motion: reduce)').matches?0:time/1000);
   let best='',score=Infinity;
   targets.forEach((t,i)=>{
    const q=projection(t,w,h),el=markerEls[i];
@@ -223,6 +223,8 @@ export function mountChapter(root,{resume=false,onHome}={}){
  stick.addEventListener('pointerup',stickEnd);stick.addEventListener('pointercancel',stickEnd);
  const lockChange=()=>{locked=document.pointerLockElement===canvas;};
  const blur=()=>{keys.clear();drag=null;stickEnd();};
+ let lastAtmosphere=0;
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  function loop(t){
   if(!alive)return;
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
@@ -236,8 +238,13 @@ export function mountChapter(root,{resume=false,onHome}={}){
    if(f||side){const mag=Math.max(1,Math.hypot(f,side));stepPlayer(p,f/mag,side/mag,dt*1.7);dirty=true;}
    if(m.yaw||m.pitch){turnPlayer(p,m.yaw*dt*1.5,m.pitch*dt*1.2);dirty=true;}
   }
+  if(!document.hidden&&!modal&&!reducedMotion.matches&&t-lastAtmosphere>180){
+   const windowAngle=Math.atan2(1.65-p.x,3.8-p.z);
+   const difference=Math.atan2(Math.sin(windowAngle-p.yaw),Math.cos(windowAngle-p.yaw));
+   if(Math.abs(difference)<1.15){dirty=true;lastAtmosphere=t;}
+  }
   if(dirty||canvas.clientWidth!==canvas._lastW||canvas.clientHeight!==canvas._lastH){
-   canvas._lastW=canvas.clientWidth;canvas._lastH=canvas.clientHeight;paint();dirty=false;
+   canvas._lastW=canvas.clientWidth;canvas._lastH=canvas.clientHeight;paint(t);dirty=false;
   }
   frame=requestAnimationFrame(loop);
  }
