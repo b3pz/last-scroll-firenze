@@ -109,3 +109,8 @@
 .recall-exit{position:absolute;z-index:3;top:75px;right:20px}
 .recall-exit[hidden]{display:none}
 .in-recall .chapter-action,.in-recall .chapter-markers{display:none}
+.street-snow{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.5;background-image:radial-gradient(1.5px 1.5px at 24px 33px,#fff 85%,transparent),radial-gradient(1px 1px at 83px 61px,#e6efff 85%,transparent);background-size:121px 109px,97px 83px;animation:snow-drift 12s linear infinite}
+@keyframes snow-drift{from{background-position:0 0,0 0}to{background-position:60px 436px,-45px 332px}}
+.street-toast{position:absolute;z-index:3;left:50%;bottom:85px;transform:translateX(-50%);width:max-content;max-width:85vw;padding:10px 16px;border:1px solid #d5aa6b88;background:#281e17ed;border-radius:12px;color:#ffe4b9;text-align:center;pointer-events:none}
+@media(pointer:coarse),(max-width:700px){.street-toast{bottom:165px}.recall-exit{top:105px;right:12px}}
+@media(prefers-reduced-motion:reduce){.street-snow{animation:none}}

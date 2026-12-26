@@ -1,5 +1,6 @@
-import {mountStudio} from './character-studio.js?v=30';
-import {mountChapter,chapterSave} from './chap1.js?v=30';
+import {mountStreet,streetSave,clearStreetSave} from './street-game.js?v=31';
+import {mountStudio} from './character-studio.js?v=31';
+import {mountChapter,chapterSave} from './chap1.js?v=31';
 import {assets} from './assets.js?v=20';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';
@@ -9,11 +10,17 @@ function home(){
  <small>FIRENZE · VIGILIA DI NATALE</small><h1>Una vigilia<br><i>a Firenze</i></h1>
  <p>Lapo ha promesso a Sara di esserci a mezzanotte. È il primo Natale senza papà. Gli resta un’ora per decidere come raggiungerla.</p>
  <div class="choices"><button data-menu="start">Inizia la storia →</button>
- ${chapterSave()?'<button class="secondary" data-menu="resume">Riprendi</button>':''}
+ ${(streetSave()||chapterSave())?'<button class="secondary" data-menu="resume">Riprendi</button>':''}
  <button class="secondary" data-menu="gallery">Galleria</button><button class="secondary" data-menu="studio">Personaggi in movimento</button></div>
  <em>Avventura narrativa in prima persona</em></section></main>`;
 }
-function play(resume){mode='play';dispose=mountChapter(root,{resume,onHome:home});}
+function playStreet(resume){dispose?.();dispose=null;mode='street';dispose=mountStreet(root,{resume,onHome:home,onRestart:()=>play(false)});}
+function play(resume){
+ dispose?.();dispose=null;
+ if(resume&&streetSave()){playStreet(true);return;}
+ if(!resume){clearStreetSave();try{localStorage.removeItem('vigilia-capitolo1-v1');}catch{}}
+ mode='play';dispose=mountChapter(root,{resume,onHome:home,onContinue:()=>playStreet(false)});
+}
 function gallery(){
  mode='gallery';
  const groups=[['all','Tutto'],['sprites','Pose'],['characters','Personaggi'],['objects','Oggetti'],['scenes','Scenari'],['photos','Foto']];

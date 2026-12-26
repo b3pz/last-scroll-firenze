@@ -1,24 +1,28 @@
 # Una vigilia a Firenze
 
-Avventura narrativa natalizia in italiano. Lapo ha un’ora prima del brindisi di mezzanotte con Sara. Il giocatore esplora Firenze e i ricordi della famiglia in prima persona.
+Avventura narrativa natalizia in italiano. Lapo ha promesso a Sara di raggiungerla prima di mezzanotte, nel primo Natale senza papà.
 
 [Gioca su GitHub Pages](https://b3pz.github.io/last-scroll-firenze/)
 
-## Capitolo I — La casa di Lapo
+## Percorso giocabile
 
-Il percorso principale apre un appartamento modellato in 3D con collisioni, luci e arredi. Il capitolo termina sul pianerottolo. Il seguito sul Lungarno resta da sviluppare con lo stesso sistema.
+1. **La casa di Lapo** — esplora l’appartamento, consulta chat e feed, osserva il ricordo di papà, prendi le chiavi e scegli se indossare il cappotto.
+2. **Il Lungarno** — incontra Teresa e Nico. Puoi raccogliere le arance nello spazio di gioco, ascoltare, filmare o proseguire. Nico può chiederti il telefono.
+3. **La visione e la porta** — osserva il futuro possibile lungo il percorso e scegli come rispondere a Sara. Le scelte precedenti influenzano il finale.
 
-- **W/S** per camminare, **A/D** per spostarsi lateralmente.
-- Trascina per guardare oppure attiva **Mouse**. **E** interagisce con l’oggetto al centro.
-- Su telefono usa il joystick e trascina la visuale. Tocca le etichette degli oggetti vicini.
-- Esplora la chat e il feed, osserva la fotografia, raccogli le chiavi e scegli se prendere il cappotto.
-- **Suono** attiva l’ambiente. Il menu permette di salvare e riprendere sul dispositivo.
+L’orologio segue i passaggi narrativi e lascia il tempo di esplorare. I progressi vengono conservati nel browser. La durata effettiva richiede playtest con persone reali.
 
-La demo narrativa precedente rimane nei sorgenti per riferimento. La durata del capitolo richiede un playtest con utenti reali.
+## Comandi
+
+- **WASD** per muoversi, **frecce** per ruotare e inclinare la visuale.
+- **Spazio / E** per interagire. Nelle finestre usa le frecce per selezionare e Spazio per confermare.
+- Trascina la scena o attiva **Mouse** per guardarti intorno.
+- Su schermi tattili usa il joystick e trascina la scena. Tocca le etichette vicine.
+- **Suono** attiva l’ambiente. **Esc** chiude una finestra o apre la pausa.
 
 ## Sviluppo
 
-Serve Node.js 20 o successivo.
+Node.js 20 o successivo.
 
 ```sh
 npm run dev
@@ -27,15 +31,12 @@ npm run build
 npm run preview
 ```
 
-Il server di sviluppo risponde su http://127.0.0.1:5173. Il workflow pubblica la build su GitHub Pages da main.
+- `src/chap1-world.js` e `src/street-world.js` generano le geometrie.
+- `src/chap1-render.js` gestisce WebGL, luci e materiali.
+- `src/chap1.js` e `src/street-game.js` gestiscono i capitoli.
+- `src/journey-state.js` contiene scelte, obiettivi e finali.
+- `src/character-motion.js` e `src/spatial-character.js` gestiscono le pose multidirezionali.
+- `src/lapo-body.js` gestisce il corpo e i gesti in prima persona.
+- `tests/` verifica stati, geometria e controlli.
 
-- `src/adventure.js` contiene stati, scene, scelte e conseguenze.
-- `src/spatial.js` gestisce prospettiva WebGL, proiezione delle illustrazioni e movimento.
-- `src/adventure-ui.js` gestisce movimento, telefono e interazioni.
-- `src/depth.css` adatta la scena a desktop e telefono.
-- `public/assets/depth/` contiene i livelli di primo piano e gli epiloghi.
-- `public/assets/sprites/v2/` contiene le 50 pose trasparenti.
-- `design/` contiene sceneggiatura, dialoghi e catalogo delle pose.
-- `tests/` verifica collegamenti, condizioni, risorse e limiti della camera.
-
-La galleria iniziale permette di esaminare le pose e gli altri asset. Il suono ambientale si attiva dal comando Suono.
+I sorgenti della precedente versione a scene illustrate rimangono in `src/adventure*` e `src/story.js`. Il percorso attivo parte da `src/main.js`.

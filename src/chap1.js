@@ -1,9 +1,9 @@
-import {mountCharacter} from './character-motion.js?v=30';
-import {createLapoBody} from './lapo-body.js?v=30';
-import {stepPlayer,canStand} from './chap1-world.js?v=30';
-import {apartmentRenderer} from './chap1-render.js?v=30';
-import {createAudio} from './audio.js?v=30';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=30';
+import {mountCharacter} from './character-motion.js?v=31';
+import {createLapoBody} from './lapo-body.js?v=31';
+import {stepPlayer,canStand} from './chap1-world.js?v=31';
+import {apartmentRenderer} from './chap1-render.js?v=31';
+import {createAudio} from './audio.js?v=31';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=31';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -16,7 +16,7 @@ const targets=[
 const start=()=>({phone:'',photo:'',keys:false,coat:false,door:false});
 export function chapterSave(){try{return JSON.parse(localStorage.getItem(saveKey)||'null');}catch{return null;}}
 function persist(s,p){try{localStorage.setItem(saveKey,JSON.stringify({s,p}));}catch{}}
-export function mountChapter(root,{resume=false,onHome}={}){
+export function mountChapter(root,{resume=false,onHome,onContinue}={}){
  const previous=resume?chapterSave():null;
  let s=previous?.s||start(),p=previous?.p||{x:0,z:-2.85,yaw:-.32,pitch:-.13};
  let doorStarted=0,doorProgress=previous?.s.door?1:0;
@@ -57,7 +57,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  }
  function updateHud(){objective.innerHTML='<small>OBIETTIVO</small>'+goal();}
  let interactionTimer=0,memoryStage=null,recall=null,recallStart=0;
- function show(type){modal=type;keys.clear();held.clear();joy={x:0,y:0};drag=null;notice='';if(document.pointerLockElement)document.exitPointerLock();drawModal();}
+ function show(type){clearTimeout(interactionTimer);interactionTimer=0;modal=type;keys.clear();held.clear();joy={x:0,y:0};drag=null;notice='';if(document.pointerLockElement)document.exitPointerLock();drawModal();}
  function close(){memoryStage?.destroy();memoryStage=null;modal='';host.innerHTML='';dirty=true;updateHud();}
  const btn=(id,label)=>`<button data-ch="${id}">${label}</button>`;
  function drawModal(){
@@ -89,7 +89,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    buttons=s.keys?btn('exit','Esci sul pianerottolo')+btn('close','Resta ancora'):btn('close','Torna nella stanza');
   }else if(modal==='end'){
    title='Fine del capitolo I';body=`<p>La porta si chiude alle mie spalle. ${s.coat?'Stringo il cappotto al collo. ':' '}${s.phone==='miss'?'Sara sa che mi manca papà.':s.phone==='coming'?'Le ho detto che sto arrivando.':'Sara mi aspetta ancora.'}</p><p>${s.photo==='memoryHelp'?'Ripenso a quanto tremavano le mie mani mentre tenevo il ponte. ':s.photo==='memorySara'?'Mi torna in mente la risata di Sara. ':s.photo?'Ricordo il silenzio di quella cucina. ':''}Dal pianerottolo arriva il rumore della strada. Il Lungarno è a pochi passi.</p>`;
-   buttons=btn('home','Menu')+btn('restart','Rigioca il capitolo');
+   buttons=btn('continue','Prosegui sul Lungarno')+btn('home','Menu')+btn('restart','Rigioca il capitolo');
   }else if(modal==='unsupported'){
    title='Visuale 3D non disponibile';body='<p>Questo capitolo richiede WebGL. Prova un browser con accelerazione grafica attiva.</p>';buttons=btn('home','Menu');
   }
@@ -192,6 +192,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
   if(a==='close'){close();return;}
   if(a==='help'||a==='menu'){show(a);return;}
   if(a==='home'){onHome();return;}
+  if(a==='continue'){onContinue();return;}
   if(a==='lock'){
    if(!canvas.requestPointerLock){show('help');return;}
    try{const req=canvas.requestPointerLock();req?.catch(()=>show('help'));}catch{show('help');}return;
@@ -235,6 +236,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    }
    return;
   }
+  if(isActionKey(k)&&k===' '&&e.target.closest?.('button'))return;
   if(isActionKey(k)){e.preventDefault();if(!e.repeat&&!ended&&!recall)interact(selected);return;}
   if(isGameKey(k)&&!ended){
    e.preventDefault();keys.add(k);
@@ -272,7 +274,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  stick.addEventListener('pointerup',stickEnd);stick.addEventListener('pointercancel',stickEnd);
  const lockChange=()=>{locked=document.pointerLockElement===canvas;};
  const blur=()=>{keys.clear();drag=null;stickEnd();};
- let lastAtmosphere=0;
+ let lastAtmosphere=0,lastSave=0;
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  function loop(t){
   if(!alive)return;
@@ -288,6 +290,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    if(f||side){const mag=Math.max(1,Math.hypot(f,side));stepPlayer(p,f/mag,side/mag,dt*1.7);dirty=true;}
    if(m.yaw||m.pitch){turnPlayer(p,m.yaw*dt*1.5,m.pitch*dt*1.2);dirty=true;}
   }
+  if(!modal&&!recall&&!ended&&dirty&&t-lastSave>800){persist(s,p);lastSave=t;}
   if(recall&&!reducedMotion.matches&&!document.hidden)dirty=true;
   if(!document.hidden&&!modal&&!reducedMotion.matches&&t-lastAtmosphere>180){
    const windowAngle=Math.atan2(1.65-p.x,3.8-p.z);

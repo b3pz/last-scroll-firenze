@@ -1,4 +1,4 @@
-import {bounds} from './atlas-bounds.js?v=30';
+import {bounds} from './atlas-bounds.js?v=31';
 // Eight view directions from five painted views. Frames share a ground baseline.
 const cache=new Map();
 export const cast={padre:'Papà',teresa:'Teresa',nico:'Nico',sara:'Sara'};
@@ -18,7 +18,7 @@ export function loadAtlas(id){
    const b=bounds[id];
    resolve({canvas:img,cells:b.cells});
   };
-  img.src='/assets/characters/motion/'+id+'.png?v=30';
+  img.src='/assets/characters/motion/'+id+'.png?v=31';
  });
  cache.set(id,job);job.catch(()=>cache.delete(id));return job;
 }
