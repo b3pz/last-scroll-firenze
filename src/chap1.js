@@ -1,6 +1,7 @@
-import {stepPlayer,canStand} from './chap1-world.js?v=24';
-import {apartmentRenderer} from './chap1-render.js?v=24';
-import {createAudio} from './audio.js?v=24';
+import {stepPlayer,canStand} from './chap1-world.js?v=25';
+import {apartmentRenderer} from './chap1-render.js?v=25';
+import {createAudio} from './audio.js?v=25';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer} from './chap1-controls.js?v=25';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -27,7 +28,8 @@ export function mountChapter(root,{resume=false,onHome}={}){
   <div class="chapter-hud"><div><small>CAPITOLO I · 23:00</small><strong>La casa di Lapo</strong></div><button data-ch="menu" aria-label="Menu">☰</button></div>
   <div class="chapter-objective" aria-live="polite"></div>
   <div class="chapter-cross" aria-hidden="true">·</div>
-  <div class="chapter-action"><button data-ch="interact" disabled>Interagisci</button></div>
+  <div class="chapter-action"><button data-ch="interact" aria-keyshortcuts="Space E" disabled>Interagisci</button></div>
+  <div class="chapter-keyhint" aria-hidden="true">W A S D · movimento &nbsp; ↑ ↓ ← → · visuale &nbsp; Spazio · azione</div>
   <div class="chapter-controls"><button data-ch="lock">Mouse</button><button data-ch="sound">Suono</button><button data-ch="help">Comandi</button></div>
   <div class="chapter-joystick" aria-label="Joystick movimento"><span></span></div>
   <div class="chapter-touchlook" aria-hidden="true"></div>
@@ -60,23 +62,12 @@ export function mountChapter(root,{resume=false,onHome}={}){
    title='Un posto per Lapo';body='<p>È la prima Vigilia senza papà. Sara ha apparecchiato per due. Lapo è rimasto sul divano a scorrere lo schermo, finché il telefono ha vibrato.</p><p>Si alza. Il cappotto è vicino alla porta. Fuori, Firenze è già illuminata.</p>';
    buttons=btn('close','Alzati ed esplora');
   }else if(modal==='help'){
-   title='Come muoversi';body='<p><b>Computer</b> · W/S per camminare, A/D per spostarti di lato. Trascina per guardare oppure attiva Mouse. E interagisce con ciò che stai guardando.</p><p><b>Telefono</b> · Usa il joystick a sinistra e trascina sulla scena per guardarti intorno. Tocca un oggetto vicino per usarlo.</p>';
+   title='Come muoversi';body='<p><b>Computer</b> · WASD per muoverti. Le quattro frecce ruotano la visuale. Spazio o E per interagire con ciò che guardi. Puoi anche trascinare o attivare Mouse.</p><p><b>Telefono</b> · Usa il joystick a sinistra e trascina sulla scena per guardarti intorno. Tocca un oggetto vicino per usarlo.</p>';
    buttons=btn('close','Continua');
   }else if(modal==='menu'){
    title='Pausa';body='<p>I progressi vengono salvati su questo dispositivo.</p>';buttons=btn('close','Riprendi')+btn('home','Torna al menu');
   }else if(modal==='phone'){
-   title=phoneTab==='feed'?'Il feed':'Sara · Chat';body='<div class="chapter-chat"><p>Ho apparecchiato anche per te.</p><p>Vieni prima di mezzanotte? Ho trovato il ponte di papà.</p></div>';
-   if(phoneTab==='feed'){
-    const posts=[['@firenze.luci','Il Ponte Vecchio è ancora illuminato.','feed/ponte.jpg'],['@insieme.ora','Una cena di quartiere cerca volontari.','feed/tavola.jpg'],['@lungarno.live','Una persona ha perso la spesa sul Lungarno.','scenes/lungarno.jpg']];
-    const post=posts[feedIndex%posts.length];
-    body=`<img class="chapter-memory" src="/assets/${post[2]}" alt=""><p><b>${post[0]}</b> · ${post[1]}</p>`;
-    buttons=btn('nextPost','Scorri')+btn('chatTab','Chat')+btn('close','Riponi il telefono');
-   }else{
-   if(s.phone)body+=`<p class="chapter-reply">${s.phone==='coming'?'Arrivo, tienimi il posto.':s.phone==='miss'?'Mi manca papà.':'Tra poco ti scrivo.'}</p><p class="chapter-reply">Sara · Ti aspetto, Lapo.</p>`;
-   else buttons=btn('replyComing','Arrivo')+btn('replyMiss','Mi manca papà')+btn('replyLater','Rispondi più tardi');
-   if(s.phone)buttons=btn('close','Riponi il telefono');
-   buttons+=btn('feedTab','Feed');
-   }
+   drawPhone();return;
   }else if(modal==='photo'){
    title=memoryStep?'Il ponte di cartone':'Una fotografia';body=memoryStep===0?'<img class="chapter-memory" src="/assets/scenes/cucina.jpg" alt="La cucina del ricordo"><p>Papà aveva portato un pezzo di cartone in cucina. Sara voleva costruire un ponte con due archi. Il primo era caduto.</p>':
     memoryStep===1?'<p>«Tienilo fermo, Lapo», dice Sara. Papà sorride. «Possiamo anche ricominciare insieme.»</p><p>Che cosa ricordi di quel momento?</p>':'<p>La foto torna immobile. Il ponte è ancora sul tavolo di Sara.</p>';
@@ -98,6 +89,43 @@ export function mountChapter(root,{resume=false,onHome}={}){
   }
   host.innerHTML=`<div class="chapter-shade"><section class="chapter-dialog" role="dialog" aria-modal="true" aria-label="${title}"><small>UNA VIGILIA A FIRENZE</small><h2>${title}</h2>${body}<div class="chapter-buttons">${buttons}</div></section></div>`;
   host.querySelector('button')?.focus({preventScroll:true});
+ }
+ function drawPhone(){
+  const posts=[
+   ['@firenze.luci','Il Ponte Vecchio è ancora illuminato.','feed/ponte.jpg'],
+   ['@insieme.ora','Una cena di quartiere cerca volontari.','feed/tavola.jpg'],
+   ['@lungarno.live','Una persona ha perso la spesa sul Lungarno.','scenes/lungarno.jpg']
+  ];
+  const post=posts[feedIndex%posts.length];
+  const reply=s.phone==='coming'?'Arrivo, tienimi il posto.':s.phone==='miss'?'Mi manca papà.':'Tra poco ti scrivo.';
+  const chat=`<div class="phone-chat-head"><span class="phone-avatar">S</span><div><b>Sara</b><small>Chat</small></div></div>
+   <div class="phone-chat-body"><span class="phone-day">Vigilia · 23:00</span>
+   <p class="phone-bubble">Ho apparecchiato anche per te.</p>
+   <p class="phone-bubble">Vieni prima di mezzanotte? Ho trovato il ponte di papà.</p>
+   ${s.phone?`<p class="phone-bubble sent">${reply}</p><p class="phone-bubble">Ti aspetto, Lapo.</p>`:''}</div>
+   <div class="phone-replies">${s.phone?btn('close','Riponi il telefono'):btn('replyComing','Arrivo')+btn('replyMiss','Mi manca papà')+btn('replyLater','Più tardi')}</div>`;
+  const feed=`<div class="phone-feed" tabindex="0" aria-label="Feed, scorri per il prossimo post">
+   <img src="/assets/${post[2]}" alt=""><div><b>${post[0]}</b><p>${post[1]}</p></div></div>
+   <div class="phone-replies">${btn('nextPost','Scorri ↑')}${btn('close','Riponi il telefono')}</div>`;
+  host.innerHTML=`<div class="chapter-shade phone-shade"><section class="phone-device" role="dialog" aria-modal="true" aria-label="Telefono di Lapo">
+   <div class="phone-screen">
+    <div class="phone-status"><span>23:00</span><span class="phone-camera"></span><span>▮▮▮ ▰</span></div>
+    <div class="phone-tabs2"><button data-ch="chatTab" aria-pressed="${phoneTab==='chat'}">Chat</button><button data-ch="feedTab" aria-pressed="${phoneTab==='feed'}">Feed</button><button data-ch="close" aria-label="Chiudi telefono">✕</button></div>
+    <div class="phone-content">${phoneTab==='chat'?chat:feed}</div>
+    <button class="phone-homebar" data-ch="close" aria-label="Riponi il telefono"><span></span></button>
+   </div></section></div>`;
+  host.querySelector('button')?.focus({preventScroll:true});
+ }
+ let swipeStart=null,lastWheel=0;
+ function phoneTouchStart(e){if(e.target.closest('.phone-feed'))swipeStart=e.touches[0].clientY;}
+ function phoneTouchEnd(e){
+  if(swipeStart!==null&&modal==='phone'&&phoneTab==='feed'&&swipeStart-e.changedTouches[0].clientY>40){feedIndex++;drawPhone();}
+  swipeStart=null;
+ }
+ function phoneWheel(e){
+  if(modal!=='phone'||phoneTab!=='feed'||!e.target.closest('.phone-feed'))return;
+  e.preventDefault();const now=performance.now();
+  if(Math.abs(e.deltaY)>15&&now-lastWheel>400){feedIndex=(feedIndex+(e.deltaY>0?1:2))%3;lastWheel=now;drawPhone();}
  }
  function projection(t,w,h){
   const [x,y,z]=t.p,rx=x-p.x,rz=z-p.z;
@@ -121,7 +149,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    if(near&&angular<.25&&angular<score){score=angular;best=t.id;}
   });
   selected=best;const target=targets.find(t=>t.id===best);
-  action.disabled=!target;action.textContent=target?'E · '+target.label:'Avvicinati a un oggetto';
+  action.disabled=!target;action.textContent=target?((matchMedia('(pointer:coarse)').matches||innerWidth<=700)?'Interagisci · ':'Spazio · ')+target.label:'Avvicinati a un oggetto';
   markerEls.forEach(el=>el.classList.toggle('active',el.dataset.target===best));
  }
  function interact(id){
@@ -136,7 +164,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
   audio.unlock();audio.cue();
   if(target.dataset.target){interact(target.dataset.target);return;}
   const a=target.dataset.ch;if(!a)return;
-  if(a==='feedTab'||a==='chatTab'||a==='nextPost'){if(a==='nextPost')feedIndex++;else phoneTab=a==='feedTab'?'feed':'chat';drawModal();return;}
+  if(a==='feedTab'||a==='chatTab'||a==='nextPost'){if(a==='nextPost')feedIndex++;else phoneTab=a==='feedTab'?'feed':'chat';drawPhone();return;}
   if(a==='sound'){audio.toggle().then(()=>{target.textContent=audio.enabled?'Suono attivo':'Suono';});return;}
   if(a==='interact'){interact(selected);return;}
   if(a==='close'){close();return;}
@@ -146,7 +174,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    if(!canvas.requestPointerLock){show('help');return;}
    try{const req=canvas.requestPointerLock();req?.catch(()=>show('help'));}catch{show('help');}return;
   }
-  if(a.startsWith('reply')){s.phone=a==='replyComing'?'coming':a==='replyMiss'?'miss':'later';change();drawModal();return;}
+  if(a.startsWith('reply')){s.phone=a==='replyComing'?'coming':a==='replyMiss'?'miss':'later';change();drawPhone();return;}
   if(a==='memoryNext'){memoryStep=1;drawModal();return;}
   if(a.startsWith('memory')){s.photo=a;memoryStep=2;change();drawModal();return;}
   if(a==='takeKeys'){s.keys=true;change();close();return;}
@@ -158,20 +186,18 @@ export function mountChapter(root,{resume=false,onHome}={}){
   if(e.key==='Escape'){if(modal&&!['intro','end','unsupported'].includes(modal))close();return;}
   if(modal)return;
   const k=e.key.toLowerCase();
-  if(k==='e'){e.preventDefault();interact(selected);return;}
-  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+  if(isActionKey(k)){e.preventDefault();if(!e.repeat&&!ended)interact(selected);return;}
+  if(isGameKey(k)&&!ended){
    e.preventDefault();keys.add(k);
-   // A quick key tap also moves, even if it falls between animation frames.
    if(!e.repeat){
-    if(k==='arrowleft')p.yaw-=.10;
-    else if(k==='arrowright')p.yaw+=.10;
-    else stepPlayer(p,(k==='w'||k==='arrowup'?1:0)-(k==='s'||k==='arrowdown'?1:0),(k==='d'?1:0)-(k==='a'?1:0),.18);
-    dirty=true;
+    const m=keyboardMotion(new Set([k]));
+    if(m.forward||m.side)stepPlayer(p,m.forward,m.side,.18);
+    turnPlayer(p,m.yaw*.10,m.pitch*.08);dirty=true;
    }
   }
  }
  const keyUp=e=>keys.delete(e.key.toLowerCase());
- function rotateView(dx,dy){p.yaw+=dx;p.pitch=Math.max(-1.1,Math.min(1.1,p.pitch-dy));dirty=true;}
+ function rotateView(dx,dy){turnPlayer(p,dx,-dy);dirty=true;}
  function pointerDown(e){
   if(modal||e.target.closest('button,.chapter-joystick,.chapter-dialog'))return;
   if(document.pointerLockElement===canvas)return;
@@ -206,17 +232,16 @@ export function mountChapter(root,{resume=false,onHome}={}){
    if(f>=1){doorStarted=0;show('end');}
   }
   if(!modal&&!ended){
-   const f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)+joy.y;
-   const side=(keys.has('d')?1:0)-(keys.has('a')?1:0)+joy.x;
-   const turn=(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0);
+   const m=keyboardMotion(keys),f=m.forward+joy.y,side=m.side+joy.x;
    if(f||side){const mag=Math.max(1,Math.hypot(f,side));stepPlayer(p,f/mag,side/mag,dt*1.7);dirty=true;}
-   if(turn){p.yaw+=turn*dt*1.5;dirty=true;}
+   if(m.yaw||m.pitch){turnPlayer(p,m.yaw*dt*1.5,m.pitch*dt*1.2);dirty=true;}
   }
   if(dirty||canvas.clientWidth!==canvas._lastW||canvas.clientHeight!==canvas._lastH){
    canvas._lastW=canvas.clientWidth;canvas._lastH=canvas.clientHeight;paint();dirty=false;
   }
   frame=requestAnimationFrame(loop);
  }
+ host.addEventListener('touchstart',phoneTouchStart,{passive:true});host.addEventListener('touchend',phoneTouchEnd,{passive:true});host.addEventListener('wheel',phoneWheel,{passive:false});
  root.addEventListener('click',handle);main.addEventListener('pointerdown',pointerDown);window.addEventListener('pointermove',pointerMove);window.addEventListener('pointerup',pointerUp);window.addEventListener('pointercancel',pointerUp);
  window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);window.addEventListener('blur',blur);document.addEventListener('pointerlockchange',lockChange);
  // Texture loads trigger a repaint even when the player is still.
@@ -224,6 +249,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  updateHud();drawModal();frame=requestAnimationFrame(loop);
  return ()=>{
   alive=false;cancelAnimationFrame(frame);audio.dispose?.();renderer?.destroy();if(document.pointerLockElement===canvas)document.exitPointerLock();
+  host.removeEventListener('touchstart',phoneTouchStart);host.removeEventListener('touchend',phoneTouchEnd);host.removeEventListener('wheel',phoneWheel);
   root.removeEventListener('click',handle);main.removeEventListener('pointerdown',pointerDown);window.removeEventListener('pointermove',pointerMove);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('pointercancel',pointerUp);
   window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('pointerlockchange',lockChange);
  };
