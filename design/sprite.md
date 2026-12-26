@@ -19,4 +19,4 @@ Le immagini sono PNG con trasparenza, in public/assets/sprites/v2. Il manifest.j
 
 La galleria del sito permette di selezionare la categoria Pose e aprire ogni immagine. Le dimensioni delle celle ritagliate variano tra i soggetti. Per il posizionamento usare un punto di ancoraggio per i piedi e verificare la scala rispetto allo scenario. Le pose vanno cambiate solo quando cambia l’azione. Per animazioni continue servono fotogrammi intermedi allineati e una verifica dedicata.
 
-La nuova sceneggiatura è in design/sceneggiatura.md e design/dialoghi.md. La demo conserva per ora il percorso della versione precedente. L’integrazione delle nuove interazioni e delle pose nella storia richiede un passaggio successivo.
+La nuova sceneggiatura è in design/sceneggiatura.md e design/dialoghi.md. La demo 2.5D usa le pose per personaggi, oggetti e interazioni. Per animazioni continue restano necessari fotogrammi intermedi allineati.

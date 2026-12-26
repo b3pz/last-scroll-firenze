@@ -7,6 +7,6 @@
     "dev": "node server.js",
     "build": "node build.js",
     "preview": "node server.js --dist",
-    "test": "node tests/story.test.js"
+    "test": "node tests/story.test.js && node tests/adventure.test.js"
   }
 }
