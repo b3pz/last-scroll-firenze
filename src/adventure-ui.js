@@ -1,6 +1,6 @@
-import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=18';
-import {createSpatial,cameraStart,referencePoint,projectPoint,walk,look,clamp} from './spatial.js?v=18';
-import {createAudio} from './audio.js?v=18';
+import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=19';
+import {createSpatial,cameraStart,referencePoint,projectPoint,walk,look,clamp} from './spatial.js?v=19';
+import {createAudio} from './audio.js?v=19';
 const key='ultimo-scroll-depth-v1';
 const images={casa:'scenes/casa.jpg',cucina:'scenes/cucina.jpg',lungarno:'scenes/lungarno.jpg',portone:'scenes/portone.jpg',arance:'scenes/arance.jpg',futuro:'scenes/futuro.jpg',casaFutura:'depth/casa-futura.jpg',cena:'depth/brindisi.jpg'};
 const asset=(id,pose)=>'/assets/sprites/v2/'+id+'/'+pose+'.png';
@@ -12,7 +12,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export function mountAdventure(root,{resume=false,onHome}={}){
  let state=resume?(saved()||initial()):initial(),camera=cameraStart(),modal='',detail='',notice='',feedIndex=0,phoneTab='chat',selectedFruit='',bridgeStage='',focusTimer=0,drag=null,projection=null,pointsOpen=false,collapsed=false,swipeY=null;
  const sound=createAudio();
- let canvas=document.createElement('canvas'),world=null,worldScene='',frame=0,last=0,alive=true,dragLook=null;
+ let canvas=Object.assign(document.createElement('canvas'),{className:'spatial-canvas'}),world=null,worldScene='',frame=0,last=0,alive=true,dragLook=null;
  const keys=new Set(),held=new Set();
  let paintedKey='';
  const objectives={home:'Apri il telefono e scopri il video nel feed.',presence:'Parla con il Tempo e osserva due oggetti.',memory:'Ricostruisci il ponte di cartone sul tavolo.',street:'Incontra Teresa e Nico. Decidi se fermarti, poi raggiungi la piazza.',teresa:'Decidi come rispondere a Teresa.',teresaTalk:'Ascolta Teresa e scegli se aiutarla.',film:'Decidi cosa fare del video.',published:'Scegli se chiedere scusa.',fruit:'Raccogli le tre arance nella borsa.',nico:'Decidi come aiutare Nico.',nicoCall:'Chiama la sorella di Nico.',nicoWait:'Torna sul Lungarno.',future:'Osserva la madre, il disegno e l’orologio.',futureAnswer:'Rispondi al Tempo.',empty:'Torna al presente.',return:'Rispondi a Sara e scegli dove andare.'};
