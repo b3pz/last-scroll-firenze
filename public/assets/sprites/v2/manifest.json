@@ -1,0 +1,76 @@
+{
+  "lapo": [
+    "/assets/sprites/v2/lapo/neutro.png",
+    "/assets/sprites/v2/lapo/telefono.png",
+    "/assets/sprites/v2/lapo/offre_telefono.png",
+    "/assets/sprites/v2/lapo/ascolta.png"
+  ],
+  "teresa": [
+    "/assets/sprites/v2/teresa/attesa.png",
+    "/assets/sprites/v2/teresa/raccoglie.png",
+    "/assets/sprites/v2/teresa/parla.png",
+    "/assets/sprites/v2/teresa/cammina.png"
+  ],
+  "sara": [
+    "/assets/sprites/v2/sara/neutra.png",
+    "/assets/sprites/v2/sara/disegno.png",
+    "/assets/sprites/v2/sara/brindisi.png",
+    "/assets/sprites/v2/sara/ponte.png"
+  ],
+  "padre": [
+    "/assets/sprites/v2/padre/cartone.png",
+    "/assets/sprites/v2/padre/indica.png",
+    "/assets/sprites/v2/padre/ride.png",
+    "/assets/sprites/v2/padre/arco.png"
+  ],
+  "presenza": [
+    "/assets/sprites/v2/presenza/ferma.png",
+    "/assets/sprites/v2/presenza/indica.png",
+    "/assets/sprites/v2/presenza/si_gira.png",
+    "/assets/sprites/v2/presenza/invita.png"
+  ],
+  "nico": [
+    "/assets/sprites/v2/nico/attesa.png",
+    "/assets/sprites/v2/nico/numero.png",
+    "/assets/sprites/v2/nico/chiama.png",
+    "/assets/sprites/v2/nico/dolci.png"
+  ],
+  "lapo_bambino": [
+    "/assets/sprites/v2/lapo_bambino/seduto.png",
+    "/assets/sprites/v2/lapo_bambino/arco.png",
+    "/assets/sprites/v2/lapo_bambino/regge.png",
+    "/assets/sprites/v2/lapo_bambino/ride.png"
+  ],
+  "sara_bambina": [
+    "/assets/sprites/v2/sara_bambina/disegna.png",
+    "/assets/sprites/v2/sara_bambina/mostra.png",
+    "/assets/sprites/v2/sara_bambina/regge.png",
+    "/assets/sprites/v2/sara_bambina/ride.png"
+  ],
+  "oggetti": [
+    "/assets/sprites/v2/oggetti/base.png",
+    "/assets/sprites/v2/oggetti/archi.png",
+    "/assets/sprites/v2/oggetti/corrimano.png",
+    "/assets/sprites/v2/oggetti/telefono.png",
+    "/assets/sprites/v2/oggetti/foto.png",
+    "/assets/sprites/v2/oggetti/borsa.png"
+  ],
+  "bambino": [
+    "/assets/sprites/v2/bambino/mostra.png",
+    "/assets/sprites/v2/bambino/attende.png",
+    "/assets/sprites/v2/bambino/piega.png",
+    "/assets/sprites/v2/bambino/conserva.png"
+  ],
+  "madre": [
+    "/assets/sprites/v2/madre/telefono.png",
+    "/assets/sprites/v2/madre/guarda_figlio.png",
+    "/assets/sprites/v2/madre/guarda_piazza.png",
+    "/assets/sprites/v2/madre/ripone.png"
+  ],
+  "mani_lapo": [
+    "/assets/sprites/v2/mani_lapo/tiene.png",
+    "/assets/sprites/v2/mani_lapo/scorre.png",
+    "/assets/sprites/v2/mani_lapo/offre.png",
+    "/assets/sprites/v2/mani_lapo/aperte.png"
+  ]
+}

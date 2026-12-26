@@ -1,11 +1,11 @@
-import {story,chapters,getEnding} from './story.js?v=14';
-import {assets} from './assets.js?v=14';
-import {phoneMarkup,posts} from './phone.js?v=14';
-import {createAudio} from './audio.js?v=14';
-import {animatedArt} from './animation.js?v=14';
+import {story,chapters,getEnding} from './story.js?v=15';
+import {assets} from './assets.js?v=15';
+import {phoneMarkup,posts} from './phone.js?v=15';
+import {createAudio} from './audio.js?v=15';
+import {animatedArt} from './animation.js?v=15';
 const root=document.querySelector('#app'),sound=createAudio(),key='ultimo-scroll-cinema-v1';
 const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],progress:[],previous:''});
-let carrying='',game=fresh(),mode='intro',modal='',phoneView='feed',selected=-1,notice='';
+let carrying='',game=fresh(),mode='intro',modal='',phoneView='feed',selected=-1,notice='',galleryGroup='all';
 let saved=null;
 try{const d=JSON.parse(localStorage.getItem(key));if(d&&story[d.node]&&Array.isArray(d.trail))saved=d;}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(game));saved=structuredClone(game);}catch{}}
@@ -87,7 +87,10 @@ function render(){
  root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte per scegliere dove mettere la propria attenzione.</p><div class="choices"><button data-act="start">Inizia la storia →</button>${saved&&saved.node!=='end'?'<button class="secondary" data-act="resume">Riprendi</button>':''}<button class="secondary" data-act="gallery">Galleria</button></div><em>5 capitoli · avventura cinematografica</em></section></main>`;return;
  }
  if(mode==='gallery'){
- root.innerHTML=`<main class="gallery"><header><h1>Galleria</h1><button data-act="home">Torna</button></header><div class="assetgrid">${assets.filter(a=>a.category!=='animations').map(a=>`<button class="assetcard" data-asset="${assets.indexOf(a)}"><img src="${a.path}" alt=""/><span>${a.name}</span></button>`).join('')}</div></main>`;
+ const groups=[['all','Tutto'],['sprites','Pose'],['characters','Personaggi'],['objects','Oggetti'],['scenes','Scenari'],['photos','Foto']];
+ root.innerHTML=`<main class="gallery"><header><h1>Galleria</h1><button data-act="home">Torna</button></header>
+ <nav class="gallery-filters" aria-label="Categorie">${groups.map(([id,label])=>`<button data-group="${id}" aria-pressed="${galleryGroup===id}">${label}</button>`).join('')}</nav>
+ <div class="assetgrid">${assets.filter(a=>a.category!=='animations'&&(galleryGroup==='all'||a.category===galleryGroup)).map(a=>`<button class="assetcard" data-asset="${assets.indexOf(a)}"><img loading="lazy" src="${a.path}" alt=""/><span>${a.name}</span></button>`).join('')}</div></main>`;
  if(selected>=0){const a=assets[selected];root.insertAdjacentHTML('beforeend',`<div class="overlay modal"><section class="panel assetzoom"><h2>${a.name}</h2><img src="${a.path}" alt=""/><button data-act="closeAsset">Chiudi</button></section></div>`);}return;
  }
  const n=story[game.node];sound.setScene(['lungarno','portone','futuro'].includes(n.scene)?'firenze':n.scene==='cucina'?'ricordo':'casa');
@@ -122,7 +125,7 @@ function act(a){
  if(a==='start'||a==='restart'){carrying='';game=fresh();mode='play';modal='';save();render();return;}
  if(a==='resume'&&saved){game=structuredClone(saved);mode='play';render();return;}
  if(a==='home'){mode='intro';modal='';render();return;}
- if(a==='gallery'){mode='gallery';selected=-1;render();return;}
+ if(a==='gallery'){mode='gallery';selected=-1;galleryGroup='all';render();return;}
  if(a==='closeAsset'){selected=-1;render();return;}
  if(a==='back'){back();return;}
  if(a==='finalChoice'){while(game.node!=='return'&&game.trail.length){const p=game.trail.pop();Object.assign(game,p);}modal='';save();render();return;}
@@ -145,6 +148,7 @@ function act(a){
 }
 root.addEventListener('click',e=>{
  sound.unlock();
+ const group=e.target.closest('[data-group]');if(group){galleryGroup=group.dataset.group;selected=-1;render();return;}
  const fruit=e.target.closest('[data-carry]');if(fruit){carrying=fruit.dataset.carry;render();return;}
  const p=e.target.closest('[data-piece]');if(p){piece(p.dataset.piece);return;}
  const a=e.target.closest('[data-asset]');if(a){selected=Number(a.dataset.asset);render();return;}

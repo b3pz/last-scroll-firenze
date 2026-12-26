@@ -39,3 +39,9 @@ Il server di sviluppo è disponibile su http://127.0.0.1:5173. Il workflow in `.
 - `tests/` verifica collegamenti, finali e risorse.
 
 La galleria iniziale permette di esaminare le risorse visive. Il comando Suono attiva l’audio ambientale sintetizzato nel browser.
+
+## Sviluppo narrativo e nuove pose
+
+La sceneggiatura estesa è in [design/sceneggiatura.md](design/sceneggiatura.md) e i dialoghi in [design/dialoghi.md](design/dialoghi.md). L’obiettivo è un’esperienza di 30–40 minuti, da misurare con partite reali.
+
+Il catalogo delle 50 nuove pose trasparenti è in [design/sprite.md](design/sprite.md). Le pose sono disponibili anche dalla categoria **Pose** della galleria. La demo giocabile conserva il percorso precedente finché la nuova sceneggiatura non sarà integrata.

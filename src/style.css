@@ -88,3 +88,6 @@
  .cinema-actor.sprite-sheet.arrival{animation:sprite-frames .8s step-end 2,teresa-arrive 1.6s ease-out 1}
  @keyframes teresa-arrive{from{transform:translateX(24px)}to{transform:translateX(0)}}
 }
+.gallery-filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.gallery-filters button{background:#202d3c;color:#ffe3b5;padding:8px 13px;border-color:#536070}
+.gallery-filters button[aria-pressed=true]{background:#d7a55f;color:#17202a;border-color:#e8bc78}

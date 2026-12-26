@@ -1,4 +1,5 @@
-export const assets=[
+import {spriteCatalog} from './sprite-catalog.js?v=15';
+const baseAssets=[
  ['characters','Lapo','lapo.png'],['characters','Sara','characters/sara.png'],
  ['characters','Teresa','signora.png'],['characters','Nico','characters/nico.png'],
  ['characters','La presenza','characters/presenza.png'],['characters','Papà e Lapo bambino','characters/padre-lapo.png'],
@@ -12,6 +13,7 @@ export const assets=[
  ['animations','Sara · cammino','animations/sara.png'],['animations','Lapo · cammino','animations/lapo.png'],
  ['animations','Presenza · gesti','animations/presenza.png'],['animations','Papà e Lapo · gesti','animations/padre.png']
 ].map(([category,name,file])=>({category,name,path:'/assets/'+file}));
+export const assets=[...baseAssets,...spriteCatalog];
 export const sceneArt={
  room:'objects/foto.png',message:'characters/sara.png',visitor:'characters/presenza.png',
  craft:'characters/padre-lapo.png',father:'characters/padre-lapo.png',
