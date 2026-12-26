@@ -77,7 +77,7 @@ export function makeApartment(){
  function shadow(x,z,rx,rz){
   const vs=[],fs=[];vs.push([[0,0,0],[0,1,0],[.5,.5]]);
   for(let i=0;i<=32;i++){const t=i/32*Math.PI*2;vs.push([[rx*Math.cos(t),0,rz*Math.sin(t)],[0,1,0],[.5+.5*Math.cos(t),.5+.5*Math.sin(t)]]);if(i)fs.push([0,i,i+1]);}
-  shape([x,.013,z],vs,fs,[.10,.065,.04],6);
+  shape([x,.039,z],vs,fs,[.10,.065,.04],6);
  }
  // Terracotta floor, individual staggered tiles and skirting.
  box('dark',0,-.07,0,8.2,.12,8.2);
@@ -100,6 +100,21 @@ export function makeApartment(){
   box('wood',x,.12,0,.09,.23,8);box('trim',x,.28,0,.1,.045,8);
   box('trim',x,3.08,0,.13,.12,8);
  }
+ // Woven carpet, rendered with a procedural Persian-style pattern.
+ {
+  const x0=-2.56,x1=1.35,z0=-1.85,z1=2.05,y=.027;
+  const n=[0,1,0],v=[[[x0,y,z0],n,[0,0]],[[x1,y,z0],n,[1,0]],
+   [[x1,y,z1],n,[1,1]],[[x0,y,z1],n,[0,1]]];
+  shape([0,0,0],v,[[0,1,2],[0,2,3]],[1,1,1],8);
+ }
+ // Framed prints, carved mouldings and a small wall shelf above the sofa.
+ for(const z of [-1.12,.52]){
+  box('dark',-3.925,2.08,z,.09,1.10,1.25,.025);
+  box('gold',-3.86,2.08,z,.055,1.04,1.19,.018);
+  box('cream',-3.82,2.08,z,.035,.94,1.09,.012);
+ }
+ box('wood',-3.79,1.48,-.3,.28,.075,3.55,.02);
+ for(const z of [-1.85,1.25])box('trim',-3.81,1.39,z,.20,.17,.08,.015);
  // Door and brass fittings on the north wall.
  box('dark',-2.65,1.18,3.96,1.40,2.4,.09);
  box('wood',-2.65,1.15,3.88,1.18,2.28,.10,.025);
@@ -165,7 +180,21 @@ export function makeApartment(){
  box('wood',2.85,.72,2.1,.12,.52,.12,.04);
  for(let tier=0;tier<6;tier++){
   const y=.58+tier*.35,r=.78-tier*.11;
-  lathe('green',2.85,y,2.1,[[r*.83,0],[r,.08],[r*.64,.30],[.025,.69]],18);
+  lathe('green',2.85,y,2.1,[[r*.45,0],[r*.58,.07],[r*.37,.30],[.025,.62]],14);
+  // Individual tapering sprays break up the silhouette of the fir.
+  for(let branch=0;branch<12;branch++){
+   const a=branch/12*Math.PI*2+tier*.69,c=Math.cos(a),sn=Math.sin(a);
+   const length=r*(.84+rand()*.28),baseY=y+.13+rand()*.06;
+   for(let leaf=1;leaf<=5;leaf++){
+    const f=leaf/5,px=2.85+c*length*f,pz=2.1+sn*length*f,py=baseY+.16*(1-f);
+    const spread=(1-f*.65)*r*.23;
+    const points=[[[0,0,0],[0,1,0],[0,0]],
+      [[c*spread*.5-sn*spread,.035,sn*spread*.5+c*spread],[0,1,0],[0,0]],
+      [[c*spread*1.6,.02,sn*spread*1.6],[0,1,0],[0,0]],
+      [[c*spread*.5+sn*spread,.035,sn*spread*.5-c*spread],[0,1,0],[0,0]]];
+    shape([px,py,pz],points,[[0,1,2],[0,2,3]],leaf%2?[.12,.31,.16]:[.16,.36,.19],3);
+   }
+  }
   for(let j=0;j<7;j++){
    const a=j/7*Math.PI*2+tier*.8,xx=2.85+Math.cos(a)*r*.82,zz=2.1+Math.sin(a)*r*.82;
    sphere(j%3===0?'red':j%3===1?'gold':'light',xx,y+.10+rand()*.12,zz,.043+rand()*.025);
@@ -195,6 +224,13 @@ export function makeApartment(){
  return new Float32Array(data);
 }
 // A textured rectangle facing south (toward the player).
+export function wallPane(x,y,z,w,h){
+ return new Float32Array([
+ x,y-h/2,z-w/2,1,0,0,1,1,1,7,0,1, x,y-h/2,z+w/2,1,0,0,1,1,1,7,1,1,
+ x,y+h/2,z+w/2,1,0,0,1,1,1,7,1,0,
+ x,y-h/2,z-w/2,1,0,0,1,1,1,7,0,1, x,y+h/2,z+w/2,1,0,0,1,1,1,7,1,0,
+ x,y+h/2,z-w/2,1,0,0,1,1,1,7,0,0]);
+}
 export function pane(x,y,z,w,h){
  return new Float32Array([
  x-w/2,y-h/2,z,0,0,1,1,1,1,7,0,1, x+w/2,y-h/2,z,0,0,1,1,1,1,7,1,1,

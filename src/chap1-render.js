@@ -1,4 +1,4 @@
-import {makeApartment,pane} from './chap1-world.js';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=22';
 export function apartmentRenderer(canvas,assetBase='/assets/'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;
@@ -38,9 +38,31 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
   }
   vec3 n=normalize(N),v=normalize(eye-P),base=C;
   if(M>5.5){
-   float a=1.-smoothstep(.42,.50,length(U-.5));
+   float a=1.-smoothstep(.28,.50,length(U-.5));
    if(a<.03)discard;
-   gl_FragColor=vec4(.055,.032,.018,a*.65);return;
+   gl_FragColor=vec4(.055,.032,.018,a*.42);return;
+  }
+  if(M>7.5){
+   vec2 u=U,edge=min(u,1.-u);float border=min(edge.x,edge.y);
+   vec3 indigo=vec3(.11,.19,.22),rust=vec3(.47,.19,.12),sand=vec3(.68,.46,.25);
+   base=rust;
+   if(border<.095){
+    base=indigo;
+    float braid=abs(fract((u.x+u.y)*46.)-.5)+abs(fract((u.x-u.y)*46.)-.5);
+    base=mix(base,sand,1.-smoothstep(.24,.35,braid));
+   }else{
+    vec2 cell=fract(u*vec2(12.,12.)+vec2(floor(u.y*12.)*.5,0.))-.5;
+    float diamond=abs(cell.x)+abs(cell.y);
+    float flower=1.-smoothstep(.04,.08,abs(diamond-.25));
+    base=mix(base,sand,flower*.70);
+    base=mix(base,indigo,(1.-smoothstep(.04,.09,diamond))*.85);
+    vec2 med=(u-.5)*vec2(1.,.80);
+    float md=abs(med.x)+abs(med.y);
+    base=mix(base,indigo,(1.-smoothstep(.19,.20,md))*.85);
+    base=mix(base,sand,(1.-smoothstep(.012,.024,abs(md-.17)))*.85);
+   }
+   if(abs(border-.017)<.004||abs(border-.088)<.004)base=sand;
+   base*=.88+.12*noise(P*120.);
   }
   if(M>1.5&&M<2.5){
    float grain=noise(vec3(P.x*2.,P.y*26.,P.z*24.));
@@ -57,8 +79,11 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
   light+=lamp(vec3(-1.75,1.0,-.37),vec3(1.,.53,.22),1.25,n,v);
   light+=lamp(vec3(2.85,2.,2.1),vec3(1.,.65,.25),2.1,n,v);
   light+=lamp(vec3(1.65,2.2,4.0),vec3(.36,.57,1.),1.4,n,v);
-  vec3 c=base*light;
-  if(M>4.5)c=base*1.55;
+  float wallEdge=min(4.-abs(P.x),4.-abs(P.z));
+  float floorAO=1.-.26*exp(-max(wallEdge,0.)*4.)*(1.-smoothstep(.0,.3,P.y));
+  float cornerAO=1.-.18*exp(-abs(3.12-P.y)*7.);
+  vec3 c=base*light*floorAO*cornerAO;
+  if(M>4.5&&M<5.5)c=base*1.55;
   c=c/(c+vec3(.70));
   c=pow(c,vec3(.82));
   float fog=clamp(length(eye-P)*.012,0.,.16);
@@ -73,14 +98,14 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  const buffers=[],textures=[];
  function buffer(data){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {b,count:data.length/12};}
  const room=buffer(makeApartment());
- function texture(url,geometry){
+ function texture(url,geometry,frame=.40/.48){
   const t=gl.createTexture();textures.push(t);gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([36,49,65,255]));
   for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   const item={...buffer(geometry),t,crop:[1,1]};
   const img=new Image();img.onload=()=>{
-   if(dead)return;const ratio=img.naturalWidth/img.naturalHeight,frame=geometry===windowPane?2.68/2.02:.40/.48;
+   if(dead)return;const ratio=img.naturalWidth/img.naturalHeight;
    item.crop=ratio>frame?[frame/ratio,1]:[1,ratio/frame];
    gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);api.onReady?.();
   };img.src=url;return item;
@@ -88,8 +113,10 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  let dead=false;
  const windowPane=pane(1.65,1.93,3.87,2.68,2.02);
  const panes=[
-  texture(assetBase+'feed/ponte.jpg',windowPane),
-  texture(assetBase+'scenes/cucina.jpg',pane(-.45,1.34,3.292,.40,.48))
+  texture(assetBase+'feed/ponte.jpg',windowPane,2.68/2.02),
+  texture(assetBase+'scenes/cucina.jpg',pane(-.45,1.34,3.292,.40,.48)),
+  texture(assetBase+'scenes/lungarno.jpg',wallPane(-3.795,2.08,-1.12,1.03,.88),1.03/.88),
+  texture(assetBase+'scenes/futuro.jpg',wallPane(-3.795,2.08,.52,1.03,.88),1.03/.88)
  ];
  function draw(item){
   gl.bindBuffer(gl.ARRAY_BUFFER,item.b);
@@ -108,7 +135,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);
    gl.uniform3f(un.eye,p.x,1.55,p.z);gl.uniform2f(un.angles,p.yaw,p.pitch);gl.uniform1f(un.aspect,w/h);
    gl.uniform1i(un.image,0);gl.uniform1f(un.textured,0);
-   gl.disable(gl.BLEND);draw(room);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);draw(room);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.uniform1f(un.textured,1);
    for(const item of panes){gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform2f(un.crop,...item.crop);draw(item);}

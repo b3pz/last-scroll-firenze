@@ -1,9 +1,9 @@
-import {stepPlayer,canStand} from './chap1-world.js?v=21';
-import {apartmentRenderer} from './chap1-render.js?v=21';
-import {createAudio} from './audio.js?v=21';
+import {stepPlayer,canStand} from './chap1-world.js?v=22';
+import {apartmentRenderer} from './chap1-render.js?v=22';
+import {createAudio} from './audio.js?v=22';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
- {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:2.8},
+ {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
  {id:'photo',label:'Fotografia',p:[-.45,1.34,3.29],range:2.6},
  {id:'keys',label:'Chiavi',p:[.53,1.13,3.27],range:2.5},
  {id:'coat',label:'Cappotto',p:[-1.42,1.4,3.68],range:2.5},
