@@ -1,8 +1,8 @@
-import {story,chapters,getEnding} from './story.js?v=13';
-import {assets} from './assets.js?v=13';
-import {phoneMarkup,posts} from './phone.js?v=13';
-import {createAudio} from './audio.js?v=13';
-import {frameAt} from './animation.js?v=13';
+import {story,chapters,getEnding} from './story.js?v=14';
+import {assets} from './assets.js?v=14';
+import {phoneMarkup,posts} from './phone.js?v=14';
+import {createAudio} from './audio.js?v=14';
+import {animatedArt} from './animation.js?v=14';
 const root=document.querySelector('#app'),sound=createAudio(),key='ultimo-scroll-cinema-v1';
 const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],progress:[],previous:''});
 let carrying='',game=fresh(),mode='intro',modal='',phoneView='feed',selected=-1,notice='';
@@ -21,7 +21,8 @@ function back(){
 }
 const scenes={casa:'scenes/casa.jpg',cucina:'scenes/cucina.jpg',lungarno:'scenes/lungarno.jpg',portone:'scenes/portone.jpg',arance:'scenes/arance.jpg',futuro:'scenes/futuro.jpg'};
 const focus={wide:'50% 50%',table:'84% 61%',window:'85% 30%',teresa:'32% 75%',nico:'49% 66%'};
-const actors={teresa:'signora.png',talk:'signora.png',film:'signora.png',nico:'characters/nico.png',call:'characters/nico.png',wait:'characters/nico.png',father:'characters/padre-lapo.png',memory:'characters/padre-lapo.png',endingCall:'characters/sara.png'};
+const actors={nico:'characters/nico.png',dialNico:'characters/nico.png',call:'characters/nico.png',wait:'characters/nico.png'};
+const callActions=['dialNico','dialSara'];
 const tasks={
  bridge:[['base','Base'],['archi','Archi'],['corrimano','Corrimano']],
  fruit:[['arancia1','Arancia 1'],['arancia2','Arancia 2'],['arancia3','Arancia 3']],
@@ -29,6 +30,7 @@ const tasks={
 };
 function taskDone(n){return !tasks[n.action]||game.progress.length===tasks[n.action].length;}
 function taskMarkup(n){
+ if(n.action==='observe')return '';
  if(n.action==='fruit'){
   const positions=[[42,57],[61,50],[55,69]];
   return `<section class="task"><small>RACCOLTA · ${game.progress.length}/3</small>
@@ -57,6 +59,13 @@ function closeModal(){modal='';notice='';render();}
 function phonePanel(){
  if(phoneView==='feed'||phoneView==='chat')return phoneMarkup(game,phoneView);
  const video=phoneView==='video',reply=phoneView==='reply';
+ if(callActions.includes(phoneView)){
+  const nico=phoneView==='dialNico',connected=game.flags.includes(phoneView);
+  return `<div class="overlay phone-overlay"><section class="phone" role="dialog" aria-modal="true" aria-label="Chiamata">
+  <header><strong>VISTA</strong><span>Chiamata</span><button class="closephone" data-act="closePhone" aria-label="Chiudi telefono">✕</button></header>
+  <article class="phone-chat"><small>${nico?'SORELLA DI NICO':'SARA'}</small><p>${connected?(nico?'«Nico? Sei giù? Aspetta, ti apro subito.»':'«Lapo! Ti tengo ancora il posto. Vieni, la cena è pronta.»'):'Pronto per chiamare.'}</p></article>
+  <footer><button data-act="${connected?'closePhone':'connectCall'}">${connected?'Termina chiamata':'Chiama'}</button></footer></section></div>`;
+ }
  return `<div class="overlay phone-overlay"><section class="phone" role="dialog" aria-modal="true" aria-label="Telefono di Lapo">
  <header><strong>VISTA</strong><span>${chapters[story[game.node].ch].time}</span><button class="closephone" data-act="closePhone" aria-label="Chiudi telefono">✕</button></header>
  ${video?`<article class="phone-post cinematic-video" style="background-image:url('/assets/scenes/casa.jpg')"><div class="posttext"><small>ACCOUNT SCONOSCIUTO</small><h2>Un video di te</h2><p>La ripresa mostra la stanza da un punto impossibile.</p></div></article>
@@ -75,21 +84,21 @@ function observationPanel(){
 }
 function render(){
  if(mode==='intro'){
- root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte per scegliere dove mettere la propria attenzione.</p><div class="choices"><button data-act="start">Inizia la storia →</button>${saved&&saved.node!=='end'?'<button class="secondary" data-act="resume">Riprendi</button>':''}<button class="secondary" data-act="gallery">Galleria</button></div><em>5 capitoli · circa 15 minuti · avventura cinematografica</em></section></main>`;return;
+ root.innerHTML=`<main class="cover"><div class="veil"></div><section class="title"><small>FIRENZE · VIGILIA DI NATALE</small><h1>L’ultimo<br><i>scroll</i></h1><p>Una notte per scegliere dove mettere la propria attenzione.</p><div class="choices"><button data-act="start">Inizia la storia →</button>${saved&&saved.node!=='end'?'<button class="secondary" data-act="resume">Riprendi</button>':''}<button class="secondary" data-act="gallery">Galleria</button></div><em>5 capitoli · avventura cinematografica</em></section></main>`;return;
  }
  if(mode==='gallery'){
  root.innerHTML=`<main class="gallery"><header><h1>Galleria</h1><button data-act="home">Torna</button></header><div class="assetgrid">${assets.filter(a=>a.category!=='animations').map(a=>`<button class="assetcard" data-asset="${assets.indexOf(a)}"><img src="${a.path}" alt=""/><span>${a.name}</span></button>`).join('')}</div></main>`;
  if(selected>=0){const a=assets[selected];root.insertAdjacentHTML('beforeend',`<div class="overlay modal"><section class="panel assetzoom"><h2>${a.name}</h2><img src="${a.path}" alt=""/><button data-act="closeAsset">Chiudi</button></section></div>`);}return;
  }
- const n=story[game.node];sound.setScene(n.scene==='lungarno'?'firenze':n.scene==='cucina'?'ricordo':'casa');
+ const n=story[game.node];sound.setScene(['lungarno','portone','futuro'].includes(n.scene)?'firenze':n.scene==='cucina'?'ricordo':'casa');
  if(game.node==='end'){
  const end=getEnding(game.flags,game.previous);
  root.innerHTML=`<main class="cover"><div class="veil"></div><section class="panel centered"><small>FINALE</small><h1>${end.title}</h1><p>${end.text}</p><div class="choices"><button data-act="restart">Ricomincia</button><button class="secondary" data-act="finalChoice">Rivedi la scelta finale</button></div></section></main>`;return;
  }
  const ch=chapters[n.ch],actor=actors[game.node],done=taskDone(n);
- root.innerHTML=`<main class="cinema" style="--scene:url('/assets/${scenes[n.scene]}');--focus:${focus[n.focus]||focus.wide}">
+ root.innerHTML=`<main class="cinema" ${modal?'inert':''} style="--scene:url('/assets/${scenes[n.scene]}');--focus:${focus[n.focus]||focus.wide}">
  <div class="cinema-bg ${n.focus!=='wide'?'focused':''}"></div>
- ${actor?`<img class="cinema-actor" src="/assets/${actor}" alt="" aria-hidden="true"/>`:''}
+ ${['teresa','talk','film'].includes(game.node)?animatedArt('animations/teresa.png','cinema-actor '+(game.node==='teresa'?'arrival':'paused')):actor?`<img class="cinema-actor" src="/assets/${actor}" alt="" aria-hidden="true"/>`:''}
  <div class="cinema-shade"></div>
  <header class="cinema-head"><div><small>CAPITOLO ${n.ch+1} / 5 · ${ch.time}</small><strong>${ch.title}</strong></div><button class="phone-trigger" data-act="phone">▣ Telefono</button></header>
  <section class="cinema-panel"><div class="objective"><small>OBIETTIVO</small> ${ch.goal}</div>
@@ -101,7 +110,8 @@ function render(){
  ${n.action==='reply'?'<button data-act="reply">Apri la chat</button>':''}
  ${n.action==='streetphone'?'<button data-act="phone">Apri Vista</button>':''}
  ${n.action==='observe'?`<button data-act="observe">Osserva la piazza · ${game.progress.length}/3</button>`:''}
- ${n.choices.map((c,i)=>`<button data-choice="${i}" ${(!done||(n.action==='video'&&!game.flags.includes('notification'))||(n.action==='reply'&&!game.flags.includes('answered')))?'disabled':''} class="${i?'secondary':''}">${c.label}</button>`).join('')}
+ ${callActions.includes(n.action)?`<button data-act="dial">${game.flags.includes(n.action)?'Riapri chiamata':'Apri chiamata'}</button>`:''}
+ ${n.choices.map((c,i)=>`<button data-choice="${i}" ${(!done||(callActions.includes(n.action)&&!game.flags.includes(n.action))||(n.action==='video'&&!game.flags.includes('notification'))||(n.action==='reply'&&!game.flags.includes('answered')))?'disabled':''} class="${i?'secondary':''}">${c.label}</button>`).join('')}
  </div></section>
  <nav class="cinema-nav"><button data-act="back" ${game.trail.length?'':'disabled'}>← Scelta precedente</button><div class="choices"><button data-act="sound">♫ ${sound.enabled?'Suono attivo':'Suono'}</button><button data-act="home">Menu</button></div></nav></main>`;
  if(modal==='phone')root.insertAdjacentHTML('beforeend',phonePanel());
@@ -117,6 +127,8 @@ function act(a){
  if(a==='back'){back();return;}
  if(a==='finalChoice'){while(game.node!=='return'&&game.trail.length){const p=game.trail.pop();Object.assign(game,p);}modal='';save();render();return;}
  if(a==='bag'){if(carrying){const id=carrying;carrying='';piece(id);}return;}
+ if(a==='dial'){phone(story[game.node].action);return;}
+ if(a==='connectCall'){flag(phoneView);save();render();return;}
  if(a==='observe'){modal='observe';notice='';render();return;}
  if(a==='phone'){phone('feed');return;}
  if(a==='video'){phone('video');return;}
@@ -137,7 +149,7 @@ root.addEventListener('click',e=>{
  const p=e.target.closest('[data-piece]');if(p){piece(p.dataset.piece);return;}
  const a=e.target.closest('[data-asset]');if(a){selected=Number(a.dataset.asset);render();return;}
  const c=e.target.closest('[data-choice]');if(c){const n=story[game.node],v=n.choices[Number(c.dataset.choice)];if(!v||!taskDone(n))return;
- if(n.action==='video'&&!game.flags.includes('notification')||n.action==='reply'&&!game.flags.includes('answered'))return;
+ if(n.action==='video'&&!game.flags.includes('notification')||n.action==='reply'&&!game.flags.includes('answered')||callActions.includes(n.action)&&!game.flags.includes(n.action))return;
  if(game.node==='start'){go(v.to,v.flags);phone('video');}else go(v.to,v.flags);return;}
  const b=e.target.closest('[data-act]');if(b)act(b.dataset.act);
 });

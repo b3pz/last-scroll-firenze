@@ -83,3 +83,8 @@
 .observation-picture{position:relative;aspect-ratio:1672/941;background:url('/assets/scenes/futuro.jpg') center/cover;border-radius:10px}
 .observation-picture button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:36px;height:36px;padding:0;background:#172332df;color:#ffe3b5}
 .observation-picture button:disabled{background:#d7a55f;color:#17202a}
+.cinema-actor.sprite-sheet{width:auto;aspect-ratio:3/4;background-size:400% 100%;filter:none;animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .cinema-actor.sprite-sheet.arrival{animation:sprite-frames .8s step-end 2,teresa-arrive 1.6s ease-out 1}
+ @keyframes teresa-arrive{from{transform:translateX(24px)}to{transform:translateX(0)}}
+}

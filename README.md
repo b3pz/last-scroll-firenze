@@ -10,9 +10,9 @@ Avventura narrativa web in italiano. Alla vigilia di Natale Lapo attraversa Fire
 | --- | --- |
 | Il video impossibile | Apri il video e leggi la notifica. Puoi rispondere a Sara. |
 | Il ponte di cartone | Passa a papà i pezzi nell’ordine di montaggio. |
-| A due passi | Incontra Teresa e Nico. Raccogli le arance nella borsa e scegli se prestare il telefono. |
+| A due passi | Incontra Teresa e Nico. Raccogli le arance nella borsa e scegli se prestare il telefono e avvia la chiamata. |
 | La piazza futura | Osserva tre dettagli in Piazza della Signoria e scegli dove posare lo sguardo. |
-| Un minuto per scegliere | Decidi come trascorrere la notte. Le azioni precedenti influenzano il finale. |
+| Un minuto per scegliere | Decidi come trascorrere la notte e, se scegli Sara, chiamala. Le azioni precedenti influenzano il finale. |
 
 La storia usa scene illustrate a inquadratura guidata. Non è prevista la navigazione libera in 3D. Le azioni si eseguono con tocchi o clic. Per le arance è disponibile anche il trascinamento. Il salvataggio è locale al browser. La durata dipende dal ritmo di lettura e dalle scelte.
 
