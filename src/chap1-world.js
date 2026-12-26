@@ -24,7 +24,7 @@ export function stepPlayer(p,forward,side,dt){
  if(canStand(p.x+dx,p.z))p.x+=dx;
  if(canStand(p.x,p.z+dz))p.z+=dz;
 }
-export function makeApartment(){
+export function makeApartment({doorOnly=false}={}){
  const data=[];let seed=71;
  const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
  function vertex(p,n,col,mat=0,uv=[0,0]){data.push(...p,...n,...col,mat,...uv);}
@@ -117,14 +117,17 @@ export function makeApartment(){
  for(const z of [-1.85,1.25])box('trim',-3.81,1.39,z,.20,.17,.08,.015);
  // Door and brass fittings on the north wall.
  box('dark',-2.65,1.18,3.96,1.40,2.4,.09);
- box('wood',-2.65,1.15,3.88,1.18,2.28,.10,.025);
  for(const x of [-3.33,-1.97])box('trim',x,1.2,3.85,.12,2.5,.17,.025);
  box('trim',-2.65,2.46,3.85,1.5,.15,.17,.025);
+ const doorStart=data.length;
+ box('wood',-2.65,1.15,3.88,1.18,2.28,.10,.025);
  for(const y of [.65,1.65]){
   box('trim',-2.65,y,3.812,.91,.77,.045,.025);
   box('wood',-2.65,y,3.78,.78,.64,.035,.025);
  }
  sphere('gold',-2.18,1.08,3.73,.062);
+ const movingDoor=data.splice(doorStart);
+ if(doorOnly)return new Float32Array(movingDoor);
  // Window frame. The city is a separate textured pane.
  box('dark',1.65,1.91,3.96,2.75,2.06,.12);
  for(const x of [.25,3.05])box('trim',x,1.93,3.82,.13,2.18,.20,.02);

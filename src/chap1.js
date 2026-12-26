@@ -1,6 +1,6 @@
-import {stepPlayer,canStand} from './chap1-world.js?v=23';
-import {apartmentRenderer} from './chap1-render.js?v=23';
-import {createAudio} from './audio.js?v=23';
+import {stepPlayer,canStand} from './chap1-world.js?v=24';
+import {apartmentRenderer} from './chap1-render.js?v=24';
+import {createAudio} from './audio.js?v=24';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -16,6 +16,7 @@ function persist(s,p){try{localStorage.setItem(saveKey,JSON.stringify({s,p}));}c
 export function mountChapter(root,{resume=false,onHome}={}){
  const previous=resume?chapterSave():null;
  let s=previous?.s||start(),p=previous?.p||{x:0,z:-2.85,yaw:-.32,pitch:-.13};
+ let doorStarted=0,doorProgress=previous?.s.door?1:0;
  let modal=previous?(previous.s.door?'end':''):'intro',phoneTab='chat',feedIndex=0,memoryStep=0,ended=!!s.door,alive=true,frame=0,last=0,dirty=true,drag=null,joy={x:0,y:0},locked=false,selected='',notice='';
  const keys=new Set(),held=new Set();
  const audio=createAudio();
@@ -43,7 +44,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  function available(t){return !(t.id==='keys'&&s.keys)&&!(t.id==='coat'&&s.coat);}
  function goal(){
   if(ended)return 'Hai lasciato la casa.';
-  if(!s.phone)return 'Sara ti aspetta a mezzanotte. Il telefono vibra sul tavolino.';
+  if(!s.phone&&!s.keys)return 'Sara ti aspetta a mezzanotte. Il telefono vibra sul tavolino.';
   if(!s.keys)return 'Prima di uscire, prendi le chiavi sulla credenza.';
   if(!s.coat)return 'Il cappotto è accanto alla porta. Puoi prenderlo prima di uscire.';
   return 'Apri la porta quando sei pronto a raggiungere Sara.';
@@ -107,7 +108,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  }
  function paint(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  renderer?.render(p);
+  renderer?.render(p,doorProgress);
   let best='',score=Infinity;
   targets.forEach((t,i)=>{
    const q=projection(t,w,h),el=markerEls[i];
@@ -150,8 +151,8 @@ export function mountChapter(root,{resume=false,onHome}={}){
   if(a.startsWith('memory')){s.photo=a;memoryStep=2;change();drawModal();return;}
   if(a==='takeKeys'){s.keys=true;change();close();return;}
   if(a==='takeCoat'){s.coat=true;change();close();return;}
-  if(a==='exit'){s.door=true;ended=true;change();show('end');return;}
-  if(a==='restart'){s=start();p={x:0,z:-2.85,yaw:-.32,pitch:-.13};ended=false;change();show('intro');}
+  if(a==='exit'){s.door=true;ended=true;doorStarted=performance.now();doorProgress=0;change();close();return;}
+  if(a==='restart'){s=start();p={x:0,z:-2.85,yaw:-.32,pitch:-.13};ended=false;doorProgress=0;doorStarted=0;change();show('intro');}
  }
  function keyDown(e){
   if(e.key==='Escape'){if(modal&&!['intro','end','unsupported'].includes(modal))close();return;}
@@ -199,6 +200,11 @@ export function mountChapter(root,{resume=false,onHome}={}){
  function loop(t){
   if(!alive)return;
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  if(doorStarted){
+   const f=Math.min(1,(t-doorStarted)/1000);
+   doorProgress=f*f*(3-2*f);dirty=true;
+   if(f>=1){doorStarted=0;show('end');}
+  }
   if(!modal&&!ended){
    const f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)+joy.y;
    const side=(keys.has('d')?1:0)-(keys.has('a')?1:0)+joy.x;

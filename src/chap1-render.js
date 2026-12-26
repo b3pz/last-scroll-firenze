@@ -1,14 +1,21 @@
-import {makeApartment,pane,wallPane} from './chap1-world.js?v=23';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=24';
 export function apartmentRenderer(canvas,assetBase='/assets/'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;
  const vs=`
  attribute vec3 pos,normal,color; attribute float material; attribute vec2 uv;
- uniform vec3 eye; uniform vec2 angles; uniform float aspect;
+ uniform vec3 eye; uniform vec2 angles; uniform float aspect; uniform float doorAngle;
  varying vec3 P,N,C; varying vec2 U; varying float M;
  void main(){
-  P=pos;N=normal;C=color;M=material;U=uv;
-  vec3 r=pos-eye;
+  vec3 q=pos,n=normal;
+  if(doorAngle>0.){
+   vec3 hinge=vec3(-3.24,0.,3.82),d=pos-hinge;
+   float c=cos(doorAngle),s=sin(doorAngle);
+   q=hinge+vec3(d.x*c+d.z*s,d.y,-d.x*s+d.z*c);
+   n=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);
+  }
+  P=q;N=n;C=color;M=material;U=uv;
+  vec3 r=q-eye;
   float side=r.x*cos(angles.x)-r.z*sin(angles.x);
   float depth=r.x*sin(angles.x)+r.z*cos(angles.x);
   float up=r.y*cos(angles.y)-depth*sin(angles.y);
@@ -94,10 +101,10 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
  const loc=Object.fromEntries(['pos','normal','color','material','uv'].map(n=>[n,gl.getAttribLocation(program,n)]));
- const un=Object.fromEntries(['eye','angles','aspect','image','textured','crop'].map(n=>[n,gl.getUniformLocation(program,n)]));
+ const un=Object.fromEntries(['eye','angles','aspect','image','textured','crop','doorAngle'].map(n=>[n,gl.getUniformLocation(program,n)]));
  const buffers=[],textures=[];
  function buffer(data){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {b,count:data.length/12};}
- const room=buffer(makeApartment());
+ const room=buffer(makeApartment()),door=buffer(makeApartment({doorOnly:true}));
  function texture(url,geometry,frame=.40/.48){
   const t=gl.createTexture();textures.push(t);gl.bindTexture(gl.TEXTURE_2D,t);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([36,49,65,255]));
@@ -127,7 +134,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
  }
  const api={
   onReady:null,
-  render(p){
+  render(p,doorProgress=0){
    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
    const dpr=Math.min(devicePixelRatio||1,1.6);
    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
@@ -135,7 +142,9 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);
    gl.uniform3f(un.eye,p.x,1.55,p.z);gl.uniform2f(un.angles,p.yaw,p.pitch);gl.uniform1f(un.aspect,w/h);
    gl.uniform1i(un.image,0);gl.uniform1f(un.textured,0);
-   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);draw(room);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   gl.uniform1f(un.doorAngle,0);draw(room);
+   gl.uniform1f(un.doorAngle,doorProgress*1.35);draw(door);gl.uniform1f(un.doorAngle,0);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.uniform1f(un.textured,1);
    for(const item of panes){gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform2f(un.crop,...item.crop);draw(item);}
