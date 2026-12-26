@@ -1,5 +1,5 @@
-import {spatialCharacter} from './spatial-character.js?v=28';
-import {makeApartment,pane,wallPane} from './chap1-world.js?v=28';
+import {spatialCharacter} from './spatial-character.js?v=29';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=29';
 export function apartmentRenderer(canvas,assetBase='/assets/'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;

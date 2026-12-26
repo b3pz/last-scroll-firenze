@@ -1,5 +1,5 @@
-import {mountStudio} from './character-studio.js?v=28';
-import {mountChapter,chapterSave} from './chap1.js?v=28';
+import {mountStudio} from './character-studio.js?v=29';
+import {mountChapter,chapterSave} from './chap1.js?v=29';
 import {assets} from './assets.js?v=20';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';
