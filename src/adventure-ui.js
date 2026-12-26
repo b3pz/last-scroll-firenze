@@ -1,6 +1,6 @@
-import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=19';
-import {createSpatial,cameraStart,referencePoint,projectPoint,walk,look,clamp} from './spatial.js?v=19';
-import {createAudio} from './audio.js?v=19';
+import {rooms,initial,transition,allowed,inspectText,conversations,endingText,feedPosts} from './adventure.js?v=20';
+import {createSpatial,cameraStart,referencePoint,projectPoint,walk,look,clamp} from './spatial.js?v=20';
+import {createAudio} from './audio.js?v=20';
 const key='ultimo-scroll-depth-v1';
 const images={casa:'scenes/casa.jpg',cucina:'scenes/cucina.jpg',lungarno:'scenes/lungarno.jpg',portone:'scenes/portone.jpg',arance:'scenes/arance.jpg',futuro:'scenes/futuro.jpg',casaFutura:'depth/casa-futura.jpg',cena:'depth/brindisi.jpg'};
 const asset=(id,pose)=>'/assets/sprites/v2/'+id+'/'+pose+'.png';
@@ -245,8 +245,9 @@ export function mountAdventure(root,{resume=false,onHome}={}){
  }
  const keyUp=e=>keys.delete(e.key);
  const clearKeys=()=>{keys.clear();held.clear();dragLook=null;};
- const holdStart=e=>{const b=e.target.closest('[data-move]');if(b){held.add(b.dataset.move);b.setPointerCapture(e.pointerId);}};
- const holdEnd=()=>held.clear();
+ let pressedAt=0,pressedMove='';
+ const holdStart=e=>{const b=e.target.closest('[data-move]');if(b){pressedAt=performance.now();pressedMove=b.dataset.move;held.add(pressedMove);b.setPointerCapture(e.pointerId);}};
+ const holdEnd=e=>{if(pressedMove&&e.type==='pointerup'&&performance.now()-pressedAt<160)move(pressedMove);held.clear();pressedMove='';};
  root.addEventListener('pointerdown',holdStart);
  root.addEventListener('pointerup',holdEnd);root.addEventListener('pointercancel',holdEnd);
  window.addEventListener('keyup',keyUp);window.addEventListener('blur',clearKeys);
