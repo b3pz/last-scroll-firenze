@@ -1,6 +1,6 @@
-import {makeStreet,streetSkyline,makeOrange,fruitPositions} from './street-world.js?v=31';
-import {spatialCharacter} from './spatial-character.js?v=31';
-import {makeApartment,pane,wallPane} from './chap1-world.js?v=31';
+import {makeStreet,streetSkyline,makeOrange,fruitPositions} from './street-world.js?v=32';
+import {spatialCharacter} from './spatial-character.js?v=32';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=32';
 export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;
@@ -148,8 +148,8 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  let dead=false;
  const windowPane=pane(1.65,1.93,3.87,2.68,2.02);
  const panes=outdoor?[
-  texture(assetBase+'street/skyline.jpg?v=31',streetSkyline(true),3),
-  texture(assetBase+'street/skyline.jpg?v=31',streetSkyline(false),3)
+  texture(assetBase+'street/skyline.jpg?v=32',streetSkyline(true),3),
+  texture(assetBase+'street/skyline.jpg?v=32',streetSkyline(false),3)
  ]:[
   texture(assetBase+'feed/ponte.jpg',windowPane,2.68/2.02),
   texture(assetBase+'scenes/cucina.jpg',pane(-.45,1.34,3.292,.40,.48)),

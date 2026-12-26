@@ -1,6 +1,7 @@
-import {mountStreet,streetSave,clearStreetSave} from './street-game.js?v=31';
-import {mountStudio} from './character-studio.js?v=31';
-import {mountChapter,chapterSave} from './chap1.js?v=31';
+import {gameStore} from './game-store.js?v=32';
+import {mountStreet,streetSave,clearStreetSave} from './street-game.js?v=32';
+import {mountStudio} from './character-studio.js?v=32';
+import {mountChapter,chapterSave} from './chap1.js?v=32';
 import {assets} from './assets.js?v=20';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';
@@ -18,7 +19,7 @@ function playStreet(resume){dispose?.();dispose=null;mode='street';dispose=mount
 function play(resume){
  dispose?.();dispose=null;
  if(resume&&streetSave()){playStreet(true);return;}
- if(!resume){clearStreetSave();try{localStorage.removeItem('vigilia-capitolo1-v1');}catch{}}
+ if(!resume){clearStreetSave();try{gameStore.remove('vigilia-capitolo1-v1');}catch{}}
  mode='play';dispose=mountChapter(root,{resume,onHome:home,onContinue:()=>playStreet(false)});
 }
 function gallery(){
@@ -31,7 +32,7 @@ function gallery(){
 }
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.menu==='start')play(false);
+ if(b.dataset.menu==='start'){if(!(streetSave()||chapterSave())||window.confirm('Iniziare una nuova partita? Il salvataggio attuale verrà sostituito.'))play(false);}
  else if(b.dataset.menu==='resume')play(true);
  else if(b.dataset.menu==='home')home();
  else if(b.dataset.menu==='studio'){mode='studio';dispose=mountStudio(root,home);}

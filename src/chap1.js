@@ -1,9 +1,10 @@
-import {mountCharacter} from './character-motion.js?v=31';
-import {createLapoBody} from './lapo-body.js?v=31';
-import {stepPlayer,canStand} from './chap1-world.js?v=31';
-import {apartmentRenderer} from './chap1-render.js?v=31';
-import {createAudio} from './audio.js?v=31';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=31';
+import {gameStore} from './game-store.js?v=32';
+import {mountCharacter} from './character-motion.js?v=32';
+import {createLapoBody} from './lapo-body.js?v=32';
+import {stepPlayer,canStand} from './chap1-world.js?v=32';
+import {apartmentRenderer} from './chap1-render.js?v=32';
+import {createAudio} from './audio.js?v=32';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=32';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -14,8 +15,8 @@ const targets=[
  {id:'window',label:'Finestra',p:[1.65,1.95,3.72],range:3}
 ];
 const start=()=>({phone:'',photo:'',keys:false,coat:false,door:false});
-export function chapterSave(){try{return JSON.parse(localStorage.getItem(saveKey)||'null');}catch{return null;}}
-function persist(s,p){try{localStorage.setItem(saveKey,JSON.stringify({s,p}));}catch{}}
+export function chapterSave(){try{return JSON.parse(gameStore.get(saveKey)||'null');}catch{return null;}}
+function persist(s,p){try{gameStore.set(saveKey,JSON.stringify({s,p}));}catch{}}
 export function mountChapter(root,{resume=false,onHome,onContinue}={}){
  const previous=resume?chapterSave():null;
  let s=previous?.s||start(),p=previous?.p||{x:0,z:-2.85,yaw:-.32,pitch:-.13};

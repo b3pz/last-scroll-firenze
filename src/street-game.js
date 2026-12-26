@@ -1,21 +1,22 @@
-import {apartmentRenderer} from './chap1-render.js?v=31';
-import {stepStreet,streetCanStand} from './street-world.js?v=31';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=31';
-import {createLapoBody} from './lapo-body.js?v=31';
-import {createAudio} from './audio.js?v=31';
-import {freshJourney,completedStreet,journeyTime,applyChoice,endingFor,streetTargets} from './journey-state.js?v=31';
+import {gameStore} from './game-store.js?v=32';
+import {apartmentRenderer} from './chap1-render.js?v=32';
+import {stepStreet,streetCanStand} from './street-world.js?v=32';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=32';
+import {createLapoBody} from './lapo-body.js?v=32';
+import {createAudio} from './audio.js?v=32';
+import {freshJourney,completedStreet,journeyTime,applyChoice,endingFor,streetTargets} from './journey-state.js?v=32';
 const storage='vigilia-journey-v1';
 export function streetSave(){
  try{
-  const s=JSON.parse(localStorage.getItem(storage)||'null');
+  const s=JSON.parse(gameStore.get(storage)||'null');
   if(!s||s.version!==1)return null;
   const p=s.position;
   if(!p||![p.x,p.z,p.yaw,p.pitch].every(Number.isFinite)||!streetCanStand(p.x,p.z))s.position=freshJourney().position;
   return s;
  }catch{return null;}
 }
-export function clearStreetSave(){try{localStorage.removeItem(storage);}catch{}}
-function save(s){try{localStorage.setItem(storage,JSON.stringify(s));}catch{}}
+export function clearStreetSave(){try{gameStore.remove(storage);}catch{}}
+function save(s){try{gameStore.set(storage,JSON.stringify(s));}catch{}}
 export function mountStreet(root,{resume=false,onHome,onRestart}={}){
  const s=(resume&&streetSave())||freshJourney(),p={...s.position};
  let modal=s.ending?'ending':resume?'':'intro',alive=true,dirty=true,raf=0,last=0,saveAt=0,selected='',drag=null,stickId=null,joy={x:0,y:0},lock=false;
