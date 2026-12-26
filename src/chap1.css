@@ -1,0 +1,49 @@
+.chapter-world{position:relative;width:100%;height:100dvh;overflow:hidden;background:#21180f;color:#fff3dd;user-select:none}
+.chapter-canvas,.chapter-vignette,.chapter-markers,.chapter-touchlook{position:absolute;inset:0;width:100%;height:100%}
+.chapter-canvas{display:block;touch-action:none;cursor:grab}.chapter-canvas:active{cursor:grabbing}
+.chapter-vignette{pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 42%,#100c0960 100%)}
+.chapter-markers{pointer-events:none}
+.chapter-hud,.chapter-objective,.chapter-controls,.chapter-action,.chapter-cross,.chapter-joystick{position:absolute;z-index:2}
+.chapter-hud{top:max(18px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:start;pointer-events:none}
+.chapter-hud div{display:grid;gap:3px;text-shadow:0 2px 6px #160e08}
+.chapter-hud small,.chapter-dialog small{font-size:11px;font-weight:700;letter-spacing:.18em;color:#efc687}
+.chapter-hud strong{font:clamp(20px,2.4vw,34px) Georgia,serif}
+.chapter-world button{border:1px solid #d5aa6b88;background:#211a15e8;color:#ffe4b9;border-radius:12px;padding:10px 14px}
+.chapter-world button:hover{border-color:#f5cf90;background:#38291d}
+.chapter-hud button{pointer-events:auto;font-size:19px;padding:7px 12px}
+.chapter-objective{top:clamp(76px,11vh,115px);left:max(20px,env(safe-area-inset-left));max-width:min(330px,70vw);padding:10px 13px;border-left:2px solid #e8b972;background:linear-gradient(90deg,#211710d9,#21171065);font-size:14px;line-height:1.35;pointer-events:none;text-shadow:0 1px 3px #100a05}
+.chapter-objective small{display:block;color:#e8bc78;font-size:10px;letter-spacing:.14em;font-weight:700;margin-bottom:3px}
+.chapter-cross{left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;color:#ffe8bd;line-height:1;text-shadow:0 1px 5px #000;pointer-events:none}
+.chapter-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto!important;font-size:12px;padding:5px 9px!important;white-space:nowrap;box-shadow:0 3px 12px #10090088}
+.chapter-marker:before{content:'·';color:#ffdc91;margin-right:5px;font-weight:900}
+.chapter-marker[hidden]{display:none}.chapter-marker.far{opacity:.55;cursor:default}.chapter-marker.active{border-color:#ffe0a6;background:#634020}
+.chapter-action{bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.chapter-action button{font-size:14px;pointer-events:auto;background:#302317ee}
+.chapter-action button:disabled{opacity:.70;cursor:default}
+.chapter-controls{right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:6px}
+.chapter-controls button{font-size:12px;padding:8px 11px}
+.chapter-joystick,.chapter-touchlook{display:none}
+.chapter-shade{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#140e0b9e;padding:16px;backdrop-filter:blur(4px)}
+.chapter-dialog{width:min(100%,530px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#32241a,#1c1713);border:1px solid #aa8558;border-radius:20px;padding:clamp(19px,3vw,34px);box-shadow:0 22px 85px #0f0907a0}
+.chapter-dialog h2{font:clamp(29px,4vw,44px)/1.08 Georgia,serif;margin:8px 0 15px}
+.chapter-dialog p{font-size:clamp(16px,1.7vw,19px);line-height:1.5;margin:10px 0;color:#f5e5ce}
+.chapter-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chapter-buttons button{font-size:15px}.chapter-buttons button:first-child{background:#d7a55f;color:#21170f}
+.chapter-chat{display:grid;justify-items:start;gap:6px}
+.chapter-chat p,.chapter-reply{background:#493629;border-radius:15px;padding:10px 14px;margin:0!important}
+.chapter-reply{margin-top:8px!important;background:#59472e}
+.chapter-memory{width:100%;max-height:32dvh;object-fit:cover;border-radius:10px}
+@media(pointer:coarse),(max-width:700px){
+ .chapter-hud{top:max(10px,env(safe-area-inset-top));left:12px;right:12px}
+ .chapter-hud strong{font-size:22px}.chapter-hud small{font-size:9px}
+ .chapter-objective{top:65px;left:12px;font-size:12px;padding:7px 9px;max-width:76vw}
+ .chapter-joystick{display:block;left:16px;bottom:max(22px,env(safe-area-inset-bottom));width:94px;height:94px;border:1px solid #e5bf8080;border-radius:50%;background:#281b13a0;touch-action:none}
+ .chapter-joystick span{position:absolute;left:30px;top:30px;width:34px;height:34px;border-radius:50%;background:#deb16cbb;transform:translate(var(--jx,0px),var(--jy,0px))}
+ .chapter-controls{right:12px;bottom:max(18px,env(safe-area-inset-bottom))}
+ .chapter-controls [data-ch=lock]{display:none}
+ .chapter-action{bottom:128px}
+ .chapter-marker{font-size:11px}
+ .chapter-dialog{padding:18px}
+}
+
+@media(max-width:700px){.chapter-controls button{padding:7px 8px;font-size:11px}.chapter-controls{gap:4px}}

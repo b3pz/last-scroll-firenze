@@ -1,4 +1,4 @@
-import {mountAdventure,hasAdventureSave} from './adventure-ui.js?v=20';
+import {mountChapter,chapterSave} from './chap1.js?v=21';
 import {assets} from './assets.js?v=20';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';
@@ -8,11 +8,11 @@ function home(){
  <small>FIRENZE · VIGILIA DI NATALE</small><h1>Una vigilia<br><i>a Firenze</i></h1>
  <p>Lapo ha promesso a Sara di esserci a mezzanotte. È il primo Natale senza papà. Gli resta un’ora per decidere come raggiungerla.</p>
  <div class="choices"><button data-menu="start">Inizia la storia →</button>
- ${hasAdventureSave()?'<button class="secondary" data-menu="resume">Riprendi</button>':''}
+ ${chapterSave()?'<button class="secondary" data-menu="resume">Riprendi</button>':''}
  <button class="secondary" data-menu="gallery">Galleria</button></div>
  <em>Avventura narrativa in prima persona</em></section></main>`;
 }
-function play(resume){mode='play';dispose=mountAdventure(root,{resume,onHome:home});}
+function play(resume){mode='play';dispose=mountChapter(root,{resume,onHome:home});}
 function gallery(){
  mode='gallery';
  const groups=[['all','Tutto'],['sprites','Pose'],['characters','Personaggi'],['objects','Oggetti'],['scenes','Scenari'],['photos','Foto']];

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {canStand,stepPlayer,makeApartment,pane} from '../src/chap1-world.js';
+assert.ok(canStand(0,-2.85));
+assert.ok(!canStand(-1.45,-.05),'table collision');
+assert.ok(!canStand(4,0),'wall collision');
+const p={x:0,z:-2.85,yaw:0};
+stepPlayer(p,1,0,1);assert.equal(p.z,-1.85);
+const q={x:-1.45,z:-1.2,yaw:0};stepPlayer(q,1,0,.7);assert.equal(q.z,-1.2);
+const geometry=makeApartment();
+assert.ok(geometry.length>10000&&geometry.length%12===0);
+assert.ok(geometry.every(Number.isFinite));
+assert.equal(pane(0,1,2,1,1).length,72);
+console.log('OK: geometria, collisioni e movimento del capitolo I.');

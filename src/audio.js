@@ -48,6 +48,6 @@ export function createAudio(){
   async toggle(){enabled=!enabled;persist();if(enabled)await unlock();else apply();return enabled;},
   setVolume(v){volume=Math.max(0,Math.min(1,v));persist();apply();},
   setScene(s){scene=s;apply();},
-  unlock,cue
+  unlock,cue,dispose(){document.removeEventListener('visibilitychange',visibility);if(ctx){ctx.close().catch(()=>{});ctx=null;}}
  };
 }

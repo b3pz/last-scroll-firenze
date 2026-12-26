@@ -4,20 +4,17 @@ Avventura narrativa natalizia in italiano. Lapo ha un’ora prima del brindisi d
 
 [Gioca su GitHub Pages](https://b3pz.github.io/last-scroll-firenze/)
 
-## Come giocare
+## Capitolo I — La casa di Lapo
 
-- Trascina la scena per guardarti intorno.
-- Usa **Avanti** e **Indietro** per avvicinarti e allontanarti. Tieni premuti i comandi su schermo. Su tastiera usa W/S per camminare, A/D per spostarti lateralmente e le frecce sinistra/destra per guardare.
-- Seleziona un punto luminoso per osservare un oggetto, parlare o passare a una scena. L’obiettivo è sempre indicato in alto.
-- **Punti della scena** mostra tutte le interazioni, comprese quelle fuori dall’inquadratura.
-- Apri il **Telefono** per leggere la chat, scorrere il feed e seguire la notifica.
-- Il menu permette di riprendere la partita salvata nel browser. **Scelta precedente** ripristina lo stato narrativo precedente.
+Il percorso principale apre un appartamento modellato in 3D con collisioni, luci e arredi. Il capitolo termina sul pianerottolo. Il seguito sul Lungarno resta da sviluppare con lo stesso sistema.
 
-## Percorso
+- **W/S** per camminare, **A/D** per spostarsi lateralmente.
+- Trascina per guardare oppure attiva **Mouse**. **E** interagisce con l’oggetto al centro.
+- Su telefono usa il joystick e trascina la visuale. Tocca le etichette degli oggetti vicini.
+- Esplora la chat e il feed, osserva la fotografia, raccogli le chiavi e scegli se prendere il cappotto.
+- **Suono** attiva l’ambiente. Il menu permette di salvare e riprendere sul dispositivo.
 
-Prologo, presenza, ponte di papà, Lungarno, piazza futura ed epilogo. Le azioni con Teresa e Nico modificano il finale. Il ponte, le arance e la piazza hanno interazioni dedicate.
-
-La visuale usa superfici 3D con illustrazioni proiettate, sprite e una camera traslata nello spazio. Gli ambienti hanno limiti di movimento e non sono ricostruzioni complete della città. Le pose cambiano con l’azione e non sono cicli completi di camminata. La durata desiderata è 30–40 minuti, da verificare con partite reali.
+La demo narrativa precedente rimane nei sorgenti per riferimento. La durata del capitolo richiede un playtest con utenti reali.
 
 ## Sviluppo
 
