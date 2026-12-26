@@ -1,8 +1,8 @@
-import {posts,phoneMarkup} from './phone.js?v=6';
-import {createWorld} from './world.js?v=6';
-import {story,chapters,getEnding} from './story.js?v=6';
-import {createAudio} from './audio.js?v=6';
-import {assets,sceneArt} from './assets.js?v=6';
+import {posts,phoneMarkup} from './phone.js?v=7';
+import {createWorld} from './world.js?v=7';
+import {story,chapters,getEnding} from './story.js?v=7';
+import {createAudio} from './audio.js?v=7';
+import {assets,sceneArt} from './assets.js?v=7';
 const sound=createAudio();
 const key='ultimo-scroll-v2';
 const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],visited:[],previous:''});
@@ -56,7 +56,7 @@ function render(){
  if(mode==='world'){
   root.innerHTML=`<main class="world"><canvas aria-label="Scena illustrata esplorabile"></canvas><div class="markers"></div>
   <div class="topbar"><div><small>${chapters[n.chapter]}</small><strong>${n.location}</strong></div><div class="controls"><button data-act="phone">▣ Telefono</button><button data-act="backStory">Torna alla storia</button></div></div>
-  <div class="bottom"><p>Avanza o arretra per avvicinarti · Trascina per guardarti intorno</p><div class="distance" aria-label="Posizione nella scena">Distanza <progress max="1" value="${camera.distance}"></progress></div><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
+  <div class="bottom"><p>Trascina per guardarti intorno · WASD o frecce per muoverti</p><div class="distance" aria-label="Posizione nella scena">Avanzamento <progress max="1" value="${camera.distance}"></progress></div><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
   world=createWorld(root.querySelector('canvas'),root.querySelector('.markers'),n.world||n.place||'casa',id=>{detail=id;render();},camera,n.explore);
   if(detail){
    const el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');
@@ -121,6 +121,21 @@ function action(a){
  }
  render();
 }
+let heldTimer=null,heldButton=null;
+function releaseControl(){
+ if(heldTimer!==null)clearTimeout(heldTimer);
+ if(heldButton)world?.hold(heldButton,false);
+ heldTimer=null;heldButton=null;
+}
+root.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('[data-act]'),k=b?.dataset.act;
+ if(!world||!['forward','back','left','right'].includes(k))return;
+ releaseControl();
+ heldTimer=setTimeout(()=>{heldButton=k;world?.hold(k,true);},220);
+});
+window.addEventListener('pointerup',releaseControl);
+window.addEventListener('pointercancel',releaseControl);
+window.addEventListener('blur',releaseControl);
 root.addEventListener('click',e=>{
  sound.unlock();
  const asset=e.target.closest('[data-asset]');if(asset){selectedAsset=Number(asset.dataset.asset);render();return;}
