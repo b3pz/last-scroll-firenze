@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {directionView,walkFrame} from '../src/character-motion.js';
+import {bodyVisibility} from '../src/lapo-body.js';
+assert.deepEqual(directionView(0),{row:0,mirror:false});
+assert.deepEqual(directionView(Math.PI/2),{row:2,mirror:false});
+assert.deepEqual(directionView(Math.PI),{row:4,mirror:false});
+assert.deepEqual(directionView(-Math.PI/2),{row:2,mirror:true});
+assert.deepEqual(directionView(2*Math.PI),directionView(0));
+assert.deepEqual([0,.125,.25,.375,.5].map(t=>walkFrame(t,true)),[0,1,2,3,0]);
+assert.equal(walkFrame(3,false),1);
+assert.equal(bodyVisibility(0),0);
+assert.equal(bodyVisibility(-1.1),1);
+assert.ok(bodyVisibility(-.75)>0&&bodyVisibility(-.75)<1);
+console.log('OK: direzioni, ciclo di camminata e corpo in prima persona.');

@@ -1,4 +1,5 @@
-import {makeApartment,pane,wallPane} from './chap1-world.js?v=24';
+import {spatialCharacter} from './spatial-character.js?v=28';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=28';
 export function apartmentRenderer(canvas,assetBase='/assets/'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;
@@ -144,9 +145,10 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
   }
   gl.drawArrays(gl.TRIANGLES,0,item.count);
  }
+ const character=spatialCharacter(gl,()=>api.onReady?.());
  const api={
   onReady:null,
-  render(p,doorProgress=0,clockTime=0){
+  render(p,doorProgress=0,clockTime=0,actor=null){
    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
    const dpr=Math.min(devicePixelRatio||1,1.6);
    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
@@ -161,8 +163,9 @@ export function apartmentRenderer(canvas,assetBase='/assets/'){
    gl.uniform1f(un.textured,1);
    for(const [i,item] of panes.entries()){gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform1f(un.weather,i===0?1:0);gl.uniform2f(un.crop,...item.crop);draw(item);}
    gl.disable(gl.BLEND);
+   character.draw(p,actor,w/h,clockTime);
   },
-  destroy(){dead=true;for(const b of buffers)gl.deleteBuffer(b);for(const t of textures)gl.deleteTexture(t);gl.deleteProgram(program);}
+  destroy(){dead=true;character.destroy();for(const b of buffers)gl.deleteBuffer(b);for(const t of textures)gl.deleteTexture(t);gl.deleteProgram(program);}
  };
  return api;
 }

@@ -1,4 +1,5 @@
-import {mountChapter,chapterSave} from './chap1.js?v=27';
+import {mountStudio} from './character-studio.js?v=28';
+import {mountChapter,chapterSave} from './chap1.js?v=28';
 import {assets} from './assets.js?v=20';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';
@@ -9,7 +10,7 @@ function home(){
  <p>Lapo ha promesso a Sara di esserci a mezzanotte. È il primo Natale senza papà. Gli resta un’ora per decidere come raggiungerla.</p>
  <div class="choices"><button data-menu="start">Inizia la storia →</button>
  ${chapterSave()?'<button class="secondary" data-menu="resume">Riprendi</button>':''}
- <button class="secondary" data-menu="gallery">Galleria</button></div>
+ <button class="secondary" data-menu="gallery">Galleria</button><button class="secondary" data-menu="studio">Personaggi in movimento</button></div>
  <em>Avventura narrativa in prima persona</em></section></main>`;
 }
 function play(resume){mode='play';dispose=mountChapter(root,{resume,onHome:home});}
@@ -26,6 +27,7 @@ root.addEventListener('click',e=>{
  if(b.dataset.menu==='start')play(false);
  else if(b.dataset.menu==='resume')play(true);
  else if(b.dataset.menu==='home')home();
+ else if(b.dataset.menu==='studio'){mode='studio';dispose=mountStudio(root,home);}
  else if(b.dataset.menu==='gallery'){group='all';selected=-1;gallery();}
  else if(b.dataset.menu==='close'){selected=-1;gallery();}
  else if(mode==='gallery'&&b.dataset.group){group=b.dataset.group;selected=-1;gallery();}

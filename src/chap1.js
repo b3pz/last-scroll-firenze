@@ -1,7 +1,9 @@
-import {stepPlayer,canStand} from './chap1-world.js?v=27';
-import {apartmentRenderer} from './chap1-render.js?v=27';
-import {createAudio} from './audio.js?v=27';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=27';
+import {mountCharacter} from './character-motion.js?v=28';
+import {createLapoBody} from './lapo-body.js?v=28';
+import {stepPlayer,canStand} from './chap1-world.js?v=28';
+import {apartmentRenderer} from './chap1-render.js?v=28';
+import {createAudio} from './audio.js?v=28';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=28';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -25,6 +27,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
   <canvas class="chapter-canvas" aria-label="Appartamento esplorabile in prima persona"></canvas>
   <div class="chapter-vignette" aria-hidden="true"></div>
   <div class="chapter-markers"></div>
+  <button class="recall-exit" data-ch="endRecall" hidden>Esci dal ricordo</button>
   <div class="chapter-hud"><div><small>CAPITOLO I · 23:00</small><strong>La casa di Lapo</strong></div><button data-ch="menu" aria-label="Menu">☰</button></div>
   <div class="chapter-objective" aria-live="polite"></div>
   <div class="chapter-cross" aria-hidden="true">·</div>
@@ -37,6 +40,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  </main>`;
  const main=root.querySelector('.chapter-world'),canvas=root.querySelector('canvas'),markerBox=root.querySelector('.chapter-markers');
  const action=root.querySelector('[data-ch="interact"]'),objective=root.querySelector('.chapter-objective'),host=root.querySelector('.chapter-dialog-host');
+ const viewmodel=createLapoBody(main);
  let renderer;
  try{renderer=apartmentRenderer(canvas,'/assets/');}catch(e){console.warn(e);}
  if(!renderer){modal='unsupported';}
@@ -52,10 +56,12 @@ export function mountChapter(root,{resume=false,onHome}={}){
   return 'Apri la porta quando sei pronto a raggiungere Sara.';
  }
  function updateHud(){objective.innerHTML='<small>OBIETTIVO</small>'+goal();}
+ let interactionTimer=0,memoryStage=null,recall=null,recallStart=0;
  function show(type){modal=type;keys.clear();held.clear();joy={x:0,y:0};drag=null;notice='';if(document.pointerLockElement)document.exitPointerLock();drawModal();}
- function close(){modal='';host.innerHTML='';dirty=true;updateHud();}
+ function close(){memoryStage?.destroy();memoryStage=null;modal='';host.innerHTML='';dirty=true;updateHud();}
  const btn=(id,label)=>`<button data-ch="${id}">${label}</button>`;
  function drawModal(){
+  memoryStage?.destroy();memoryStage=null;
   if(!modal){host.innerHTML='';return;}
   let title='',body='',buttons='';
   if(modal==='intro'){
@@ -70,8 +76,8 @@ export function mountChapter(root,{resume=false,onHome}={}){
    drawPhone();return;
   }else if(modal==='photo'){
    title=memoryStep?'Il ponte di cartone':'Una fotografia';body=memoryStep===0?'<img class="chapter-memory" src="/assets/scenes/cucina.jpg" alt="La cucina del ricordo"><p>Papà aveva portato un pezzo di cartone in cucina. Sara voleva costruire un ponte con due archi. Il primo era caduto.</p>':
-    memoryStep===1?'<p>«Tienilo fermo, Lapo», dice Sara. Papà sorride. «Possiamo anche ricominciare insieme.»</p><p>Che cosa ricordi di quel momento?</p>':'<p>La foto torna immobile. Il ponte è ancora sul tavolo di Sara.</p>';
-   buttons=memoryStep===0?btn('memoryNext','Lascia riaffiorare il ricordo'):memoryStep===1?btn('memoryHelp','Lo tenevo fermo io')+btn('memorySara','Sara aveva riso')+btn('memoryQuiet','Ricordo il silenzio'):btn('close','Riponi la fotografia');
+    memoryStep===1?'<div class="memory-pose"><canvas aria-label="Papà, anteprima animata"></canvas><button data-ch="poseLeft">← Vista</button><button data-ch="poseRight">Vista →</button><button data-ch="poseWalk">Cammina</button></div><p>«Tienilo fermo, Lapo», dice Sara. Papà sorride. «Possiamo anche ricominciare insieme.»</p><p>Che cosa ricordi di quel momento?</p>':'<p>La foto torna immobile. Il ponte è ancora sul tavolo di Sara.</p>';
+   buttons=memoryStep===0?btn('memoryNext','Lascia riaffiorare il ricordo')+btn('enterRecall','Osserva papà nella stanza'):memoryStep===1?btn('memoryHelp','Lo tenevo fermo io')+btn('memorySara','Sara aveva riso')+btn('memoryQuiet','Ricordo il silenzio'):btn('close','Riponi la fotografia');
   }else if(modal==='keys'){
    title='Le chiavi';body='<p>Le chiavi di casa sono sulla credenza, accanto alla fotografia.</p>';buttons=btn('takeKeys','Prendi le chiavi')+btn('close','Lascia lì');
   }else if(modal==='coat'){
@@ -88,6 +94,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    title='Visuale 3D non disponibile';body='<p>Questo capitolo richiede WebGL. Prova un browser con accelerazione grafica attiva.</p>';buttons=btn('home','Menu');
   }
   host.innerHTML=`<div class="chapter-shade"><section class="chapter-dialog" role="dialog" aria-modal="true" aria-label="${title}"><small>UNA VIGILIA A FIRENZE</small><h2>${title}</h2>${body}<div class="chapter-buttons">${buttons}</div><div class="chapter-selecthint">Frecce per selezionare · Spazio per confermare</div></section></div>`;
+  if(modal==='photo'&&memoryStep===1)memoryStage=mountCharacter(host.querySelector('canvas'));
   host.querySelector('button')?.focus({preventScroll:true});
  }
  function drawPhone(){
@@ -138,11 +145,18 @@ export function mountChapter(root,{resume=false,onHome}={}){
  }
  function paint(time=0){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  renderer?.render(p,doorProgress,matchMedia('(prefers-reduced-motion: reduce)').matches?0:time/1000);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let actor=null;
+  if(recall){
+   const a=reduce?0:(time-recallStart)*.00075;
+   const dx=-.55*Math.sin(a),dz=1.35*Math.cos(a);
+   actor={id:'padre',x:.85+.55*Math.cos(a),z:-1+1.35*Math.sin(a),heading:Math.atan2(dx,dz),walking:!reduce,height:1.75};
+  }
+  renderer?.render(p,doorProgress,reduce?0:time/1000,actor);
   let best='',score=Infinity;
   targets.forEach((t,i)=>{
    const q=projection(t,w,h),el=markerEls[i];
-   const visible=q&&available(t)&&q.dist<t.range+1&&q.x>30&&q.x<w-30&&q.y>80&&q.y<h-85;
+   const visible=!recall&&q&&available(t)&&q.dist<t.range+1&&q.x>30&&q.x<w-30&&q.y>80&&q.y<h-85;
    el.hidden=!visible;if(!visible)return;
    el.style.left=q.x+'px';el.style.top=q.y+'px';
    const angular=Math.hypot((q.x-w/2)/h,(q.y-h/2)/h);
@@ -156,9 +170,15 @@ export function mountChapter(root,{resume=false,onHome}={}){
  }
  function interact(id){
   const t=targets.find(t=>t.id===id);if(!t||!available(t)||Math.hypot(t.p[0]-p.x,t.p[2]-p.z)>t.range+.08)return;
+  if(interactionTimer)return;
   if(id==='photo')memoryStep=0;
   if(id==='phone'){phoneTab='chat';feedIndex=0;}
-  show(id);
+  const q=projection(t,canvas.clientWidth,canvas.clientHeight);
+  if(q&&id!=='window'){
+   viewmodel.reach(q.x/canvas.clientWidth,q.y/canvas.clientHeight);
+   keys.clear();joy={x:0,y:0};
+   interactionTimer=setTimeout(()=>{interactionTimer=0;if(alive)show(id);},matchMedia('(prefers-reduced-motion: reduce)').matches?120:300);
+  }else show(id);
  }
  function change(){persist(s,p);updateHud();dirty=true;}
  function handle(e){
@@ -177,6 +197,14 @@ export function mountChapter(root,{resume=false,onHome}={}){
    try{const req=canvas.requestPointerLock();req?.catch(()=>show('help'));}catch{show('help');}return;
   }
   if(a.startsWith('reply')){s.phone=a==='replyComing'?'coming':a==='replyMiss'?'miss':'later';change();drawPhone();return;}
+  if(a==='enterRecall'){
+   recall={...p};recallStart=performance.now();close();p.x=0;p.z=-2.85;p.yaw=.35;p.pitch=-.08;
+   main.classList.add('in-recall');root.querySelector('.recall-exit').hidden=false;
+   objective.innerHTML='<small>RICORDO</small>Osserva papà da diverse angolazioni.';dirty=true;return;
+  }
+  if(a==='endRecall'){endRecall();return;}
+  if(a==='poseLeft'||a==='poseRight'){memoryStage?.rotate(a==='poseLeft'?-1:1);return;}
+  if(a==='poseWalk'){memoryStage?.setWalking(!memoryStage.walking);target.textContent=memoryStage.walking?'Ferma':'Cammina';return;}
   if(a==='memoryNext'){memoryStep=1;drawModal();return;}
   if(a.startsWith('memory')){s.photo=a;memoryStep=2;change();drawModal();return;}
   if(a==='takeKeys'){s.keys=true;change();close();return;}
@@ -184,8 +212,12 @@ export function mountChapter(root,{resume=false,onHome}={}){
   if(a==='exit'){s.door=true;ended=true;doorStarted=performance.now();doorProgress=0;change();close();return;}
   if(a==='restart'){s=start();p={x:0,z:-2.85,yaw:-.32,pitch:-.13};ended=false;doorProgress=0;doorStarted=0;change();show('intro');}
  }
+ function endRecall(){
+  if(!recall)return;Object.assign(p,recall);recall=null;main.classList.remove('in-recall');root.querySelector('.recall-exit').hidden=true;updateHud();dirty=true;
+  memoryStep=0;show('photo');
+ }
  function keyDown(e){
-  if(e.key==='Escape'){if(modal&&!['intro','end','unsupported'].includes(modal))close();return;}
+  if(e.key==='Escape'){if(recall){endRecall();return;}if(modal&&!['intro','end','unsupported'].includes(modal))close();return;}
   const k=e.key.toLowerCase();
   if(modal){
    const controls=[...host.querySelectorAll('button:not(:disabled)')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
@@ -203,7 +235,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    }
    return;
   }
-  if(isActionKey(k)){e.preventDefault();if(!e.repeat&&!ended)interact(selected);return;}
+  if(isActionKey(k)){e.preventDefault();if(!e.repeat&&!ended&&!recall)interact(selected);return;}
   if(isGameKey(k)&&!ended){
    e.preventDefault();keys.add(k);
    if(!e.repeat){
@@ -245,6 +277,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  function loop(t){
   if(!alive)return;
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  viewmodel.update(p.pitch,!modal&&(keys.has('w')||keys.has('a')||keys.has('s')||keys.has('d')||Math.hypot(joy.x,joy.y)>.1),t/1000,!!modal);
   if(doorStarted){
    const f=Math.min(1,(t-doorStarted)/1000);
    doorProgress=f*f*(3-2*f);dirty=true;
@@ -255,6 +288,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
    if(f||side){const mag=Math.max(1,Math.hypot(f,side));stepPlayer(p,f/mag,side/mag,dt*1.7);dirty=true;}
    if(m.yaw||m.pitch){turnPlayer(p,m.yaw*dt*1.5,m.pitch*dt*1.2);dirty=true;}
   }
+  if(recall&&!reducedMotion.matches&&!document.hidden)dirty=true;
   if(!document.hidden&&!modal&&!reducedMotion.matches&&t-lastAtmosphere>180){
    const windowAngle=Math.atan2(1.65-p.x,3.8-p.z);
    const difference=Math.atan2(Math.sin(windowAngle-p.yaw),Math.cos(windowAngle-p.yaw));
@@ -272,7 +306,7 @@ export function mountChapter(root,{resume=false,onHome}={}){
  if(renderer)renderer.onReady=()=>{dirty=true;};
  updateHud();drawModal();frame=requestAnimationFrame(loop);
  return ()=>{
-  alive=false;cancelAnimationFrame(frame);audio.dispose?.();renderer?.destroy();if(document.pointerLockElement===canvas)document.exitPointerLock();
+  alive=false;memoryStage?.destroy();clearTimeout(interactionTimer);viewmodel.destroy();cancelAnimationFrame(frame);audio.dispose?.();renderer?.destroy();if(document.pointerLockElement===canvas)document.exitPointerLock();
   host.removeEventListener('touchstart',phoneTouchStart);host.removeEventListener('touchend',phoneTouchEnd);host.removeEventListener('wheel',phoneWheel);
   root.removeEventListener('click',handle);main.removeEventListener('pointerdown',pointerDown);window.removeEventListener('pointermove',pointerMove);window.removeEventListener('pointerup',pointerUp);window.removeEventListener('pointercancel',pointerUp);
   window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('pointerlockchange',lockChange);

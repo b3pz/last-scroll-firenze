@@ -83,3 +83,29 @@
 .chapter-selecthint{margin-top:13px;font-size:11px;color:#c5ab8c}
 .chapter-world button:focus-visible{outline:2px solid #ffe2a5;outline-offset:3px;box-shadow:0 0 0 5px #d5aa6b33}
 @media(pointer:coarse),(max-width:700px){.chapter-selecthint{display:none}}
+/* First person view model stays below all controls and dialogue. */
+.lapo-viewmodel{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.lapo-body{position:absolute;left:50%;bottom:-23%;width:min(54vw,55dvh,590px);height:auto;opacity:0;will-change:transform,opacity;filter:brightness(.80) saturate(.86)}
+.lapo-hand{position:absolute;right:-2%;bottom:-4%;width:min(58vw,65dvh,760px);height:auto;opacity:0;transform-origin:bottom right;filter:brightness(.83) saturate(.9)}
+.lapo-hand.reaching{animation:lapo-reach .46s cubic-bezier(.22,.68,.26,1) both}
+@keyframes lapo-reach{
+ 0%{opacity:0;transform:translate(24%,35%) scale(.78)}
+ 45%,58%{opacity:1;transform:translate(var(--reach-x,0),var(--reach-y,0)) scale(1)}
+ 100%{opacity:0;transform:translate(18%,28%) scale(.82)}
+}
+@media(max-width:700px){.lapo-body{width:min(75vw,45dvh);bottom:-18%}.lapo-hand{width:min(80vw,55dvh)}}
+@media(prefers-reduced-motion:reduce){.lapo-hand.reaching{animation-duration:.16s}}
+.character-studio{min-height:100dvh;background:radial-gradient(ellipse at 50% 35%,#604733,#221a15 65%);color:#f4dfbf;padding:clamp(16px,3vw,40px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.character-studio header{width:min(900px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.character-studio h1{font:clamp(25px,4vw,48px) Georgia,serif;margin:3px 0}
+.character-studio small{color:#e6b675;letter-spacing:.14em}
+.character-studio button,.character-studio select,.memory-pose button{color:#ffe5bd;background:#33251b;border:1px solid #ac8459;border-radius:9px;padding:9px 13px;font:inherit}
+.studio-stage{width:min(680px,100%);height:clamp(260px,60dvh,720px);border:1px solid #b08a5c66;border-radius:18px;background:linear-gradient(180deg,#34291f,#594333 76%,#72583b 77%,#37291c)}
+.studio-stage canvas{display:block;width:100%;height:100%}
+.studio-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.studio-controls label{display:flex;align-items:center;gap:8px}.character-studio p{margin:0;text-align:center;max-width:620px}
+.memory-pose canvas{display:block;width:100%;height:min(32dvh,250px);background:radial-gradient(ellipse,#745338,#302319);border-radius:10px}
+.memory-pose{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:8px 0}.memory-pose canvas{width:100%}
+.recall-exit{position:absolute;z-index:3;top:75px;right:20px}
+.recall-exit[hidden]{display:none}
+.in-recall .chapter-action,.in-recall .chapter-markers{display:none}
