@@ -1,4 +1,4 @@
-import {cast,mountCharacter} from './character-motion.js?v=32';
+import {cast,mountCharacter} from './character-motion.js?v=33';
 export function mountStudio(root,onHome){
  root.innerHTML=`<main class="character-studio"><header><div><small>UNA VIGILIA A FIRENZE</small><h1>Personaggi in movimento</h1></div><button data-studio="home">Torna al menu</button></header>
  <section class="studio-stage"><canvas aria-label="Anteprima animata del personaggio"></canvas></section>

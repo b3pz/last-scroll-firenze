@@ -1,10 +1,11 @@
-import {gameStore} from './game-store.js?v=32';
-import {mountCharacter} from './character-motion.js?v=32';
-import {createLapoBody} from './lapo-body.js?v=32';
-import {stepPlayer,canStand} from './chap1-world.js?v=32';
-import {apartmentRenderer} from './chap1-render.js?v=32';
-import {createAudio} from './audio.js?v=32';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=32';
+import {directionHint} from './guidance.js?v=33';
+import {gameStore} from './game-store.js?v=33';
+import {mountCharacter} from './character-motion.js?v=33';
+import {createLapoBody} from './lapo-body.js?v=33';
+import {stepPlayer,canStand} from './chap1-world.js?v=33';
+import {apartmentRenderer} from './chap1-render.js?v=33';
+import {createAudio} from './audio.js?v=33';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=33';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},
@@ -31,6 +32,7 @@ export function mountChapter(root,{resume=false,onHome,onContinue}={}){
   <button class="recall-exit" data-ch="endRecall" hidden>Esci dal ricordo</button>
   <div class="chapter-hud"><div><small>CAPITOLO I · 23:00</small><strong>La casa di Lapo</strong></div><button data-ch="menu" aria-label="Menu">☰</button></div>
   <div class="chapter-objective" aria-live="polite"></div>
+  <div class="chapter-guide" aria-hidden="true"></div>
   <div class="chapter-cross" aria-hidden="true">·</div>
   <div class="chapter-action"><button data-ch="interact" aria-keyshortcuts="Space E" disabled>Interagisci</button></div>
   <div class="chapter-keyhint" aria-hidden="true">W A S D · movimento &nbsp; ↑ ↓ ← → · visuale &nbsp; Spazio · azione</div>
@@ -40,6 +42,7 @@ export function mountChapter(root,{resume=false,onHome,onContinue}={}){
   <div class="chapter-dialog-host"></div>
  </main>`;
  const main=root.querySelector('.chapter-world'),canvas=root.querySelector('canvas'),markerBox=root.querySelector('.chapter-markers');
+ const guide=root.querySelector('.chapter-guide');
  const action=root.querySelector('[data-ch="interact"]'),objective=root.querySelector('.chapter-objective'),host=root.querySelector('.chapter-dialog-host');
  const viewmodel=createLapoBody(main);
  let renderer;
@@ -165,6 +168,8 @@ export function mountChapter(root,{resume=false,onHome,onContinue}={}){
    el.classList.toggle('far',!near);el.disabled=!near;
    if(near&&angular<.25&&angular<score){score=angular;best=t.id;}
   });
+  const next=targets.find(t=>t.id===(s.keys?'door':!s.phone?'phone':'keys'));
+  if(next&&!recall&&!ended){const g=directionHint(p,next);guide.textContent=g.near?'Vicino · '+next.label:g.direction+' '+next.label+' · '+Math.ceil(g.distance)+' m';}else guide.textContent='';
   selected=best;const target=targets.find(t=>t.id===best);
   action.disabled=!target;action.textContent=target?((matchMedia('(pointer:coarse)').matches||innerWidth<=700)?'Interagisci · ':'Spazio · ')+target.label:'Avvicinati a un oggetto';
   markerEls.forEach(el=>el.classList.toggle('active',el.dataset.target===best));

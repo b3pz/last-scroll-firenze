@@ -1,6 +1,6 @@
-import {makeStreet,streetSkyline,makeOrange,fruitPositions} from './street-world.js?v=32';
-import {spatialCharacter} from './spatial-character.js?v=32';
-import {makeApartment,pane,wallPane} from './chap1-world.js?v=32';
+import {makeStreet,streetSkyline,makeOrange,fruitPositions} from './street-world.js?v=33';
+import {spatialCharacter} from './spatial-character.js?v=33';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=33';
 export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;
@@ -27,7 +27,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  const fs=`
  precision highp float;
  varying vec3 P,N,C;varying vec2 U;varying float M;
- uniform vec3 eye;uniform sampler2D image;uniform float textured;uniform vec2 crop;uniform float clockTime,weather,outside;
+ uniform vec3 eye;uniform sampler2D image,pavingTex,plasterTex;uniform vec2 texOffset;uniform float textured;uniform vec2 crop;uniform float clockTime,weather,outside;
  float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
  float noise(vec3 p){
   vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -42,7 +42,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  }
  void main(){
   if(textured>.5){
-   vec3 tex=texture2D(image,(U-.5)*crop+.5).rgb;
+   vec3 tex=texture2D(image,(U-.5)*crop+.5+texOffset).rgb;
    if(weather>.5){
     for(int layer=0;layer<2;layer++){
      float l=float(layer),density=24.+l*17.;
@@ -57,7 +57,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
    gl_FragColor=vec4(tex*(M>7.5?.92:1.),1.);return;
   }
   vec3 n=normalize(N),v=normalize(eye-P),base=C;
-  if(outside>.5&&M>9.5){
+  if(outside>.5&&M>9.5&&M<10.5){
    float wave=sin(P.z*8.+sin(P.x*5.+clockTime*.7)*2.)*.5+.5;
    float gleam=pow(wave,8.)*(.25+.75*pow(sin(P.z*1.6)*.5+.5,5.));
    gl_FragColor=vec4(mix(vec3(.045,.095,.15),vec3(.67,.37,.12),gleam*.65),1.);return;
@@ -89,6 +89,17 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
    if(abs(border-.017)<.004||abs(border-.088)<.004)base=sand;
    base*=.88+.12*noise(P*120.);
   }
+  if(outside>.5&&M>10.5&&M<12.5){
+   vec3 tex;
+   if(M>11.5)tex=texture2D(pavingTex,P.xz*.38).rgb;
+   else{
+    vec2 uv=abs(n.x)>.5?P.zy:P.xy;
+    tex=texture2D(plasterTex,uv*.32).rgb;
+   }
+   float lum=dot(tex,vec3(.30,.59,.11));
+   base*=clamp(lum*2.7,.58,1.45);
+   if(M>11.5)base+=vec3(.035,.035,.04)*pow(max(dot(n,normalize(eye-P)),0.),8.);
+  }
   if(M>1.5&&M<2.5){
    float grain=noise(vec3(P.x*2.,P.y*26.,P.z*24.));
    float rings=sin(P.y*75.+P.z*44.+grain*9.);
@@ -116,7 +127,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
   }
   vec3 c=base*light*floorAO*cornerAO;
   if(M>4.5&&M<5.5)c=base*1.55;
-  if(M>8.5)c=base*(1.55+.45*sin(clockTime*1.8+P.x*17.+P.y*11.));
+  if(M>8.5&&M<9.5)c=base*(1.55+.45*sin(clockTime*1.8+P.x*17.+P.y*11.));
   c=c/(c+vec3(.70));
   c=pow(c,vec3(.82));
   float fog=clamp(length(eye-P)*.012,0.,.16);
@@ -127,7 +138,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);
  const loc=Object.fromEntries(['pos','normal','color','material','uv'].map(n=>[n,gl.getAttribLocation(program,n)]));
- const un=Object.fromEntries(['eye','angles','aspect','image','textured','crop','doorAngle','clockTime','weather','outside'].map(n=>[n,gl.getUniformLocation(program,n)]));
+ const un=Object.fromEntries(['eye','angles','aspect','image','textured','crop','doorAngle','clockTime','weather','outside','pavingTex','plasterTex','texOffset'].map(n=>[n,gl.getUniformLocation(program,n)]));
  const buffers=[],textures=[];
  function buffer(data){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {b,count:data.length/12};}
  const outdoor=scene==='street';
@@ -138,7 +149,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([36,49,65,255]));
   for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  const item={...buffer(geometry),t,crop:[1,1]};
+  const item={...buffer(geometry),t,crop:[1,1],offset:[0,0]};
   const img=new Image();img.onload=()=>{
    if(dead)return;const ratio=img.naturalWidth/img.naturalHeight;
    item.crop=ratio>frame?[frame/ratio,1]:[1,ratio/frame];
@@ -148,14 +159,28 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  let dead=false;
  const windowPane=pane(1.65,1.93,3.87,2.68,2.02);
  const panes=outdoor?[
-  texture(assetBase+'street/skyline.jpg?v=32',streetSkyline(true),3),
-  texture(assetBase+'street/skyline.jpg?v=32',streetSkyline(false),3)
+  texture(assetBase+'street/skyline.jpg?v=33',streetSkyline(true),3),
+  texture(assetBase+'street/skyline.jpg?v=33',streetSkyline(false),1.05)
  ]:[
   texture(assetBase+'feed/ponte.jpg',windowPane,2.68/2.02),
   texture(assetBase+'scenes/cucina.jpg',pane(-.45,1.34,3.292,.40,.48)),
   texture(assetBase+'scenes/lungarno.jpg',wallPane(-3.795,2.08,-1.12,1.03,.88),1.03/.88),
   texture(assetBase+'scenes/futuro.jpg',wallPane(-3.795,2.08,.52,1.03,.88),1.03/.88)
  ];
+ const tiles=[];
+ function tile(url,unit){
+  const t=gl.createTexture();textures.push(t);tiles.push(t);
+  gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  const img=new Image();img.onload=()=>{if(dead)return;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+   gl.activeTexture(gl.TEXTURE0);api.onReady?.();};img.src=url;
+  gl.activeTexture(gl.TEXTURE0);
+ }
+ if(outdoor)panes[1].offset=[-.325,0];
+ tile(assetBase+'street/paving.jpg?v=33',1);tile(assetBase+'street/plaster.jpg?v=33',2);
  function draw(item){
   gl.bindBuffer(gl.ARRAY_BUFFER,item.b);
   for(const [name,size,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36],['uv',2,40]]){
@@ -173,13 +198,13 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...(outdoor?[.035,.065,.12,1]:[.09,.07,.05,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(program);
    gl.uniform3f(un.eye,p.x,1.55,p.z);gl.uniform2f(un.angles,p.yaw,p.pitch);gl.uniform1f(un.aspect,w/h);
-   gl.uniform1f(un.outside,outdoor?1:0);gl.uniform1i(un.image,0);gl.uniform1f(un.textured,0);gl.uniform1f(un.clockTime,clockTime);gl.uniform1f(un.weather,0);
+   gl.activeTexture(gl.TEXTURE0);gl.uniform1i(un.pavingTex,1);gl.uniform1i(un.plasterTex,2);gl.uniform2f(un.texOffset,0,0);gl.uniform1f(un.outside,outdoor?1:0);gl.uniform1i(un.image,0);gl.uniform1f(un.textured,0);gl.uniform1f(un.clockTime,clockTime);gl.uniform1f(un.weather,0);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.uniform1f(un.doorAngle,0);draw(room);
    gl.uniform1f(un.doorAngle,doorProgress*1.35);if(door)draw(door);gl.uniform1f(un.doorAngle,0);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.uniform1f(un.textured,1);
-   for(const [i,item] of panes.entries()){gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform1f(un.weather,!outdoor&&i===0?1:0);gl.uniform2f(un.crop,...item.crop);draw(item);}
+   for(const [i,item] of panes.entries()){gl.bindTexture(gl.TEXTURE_2D,item.t);gl.uniform1f(un.weather,!outdoor&&i===0?1:0);gl.uniform2f(un.crop,...item.crop);gl.uniform2f(un.texOffset,...item.offset);draw(item);}
    gl.disable(gl.BLEND);
    if(outdoor&&fruitMask){gl.useProgram(program);gl.uniform1f(un.textured,0);gl.uniform1f(un.weather,0);fruits.forEach((f,i)=>{if(fruitMask&(1<<i))draw(f);});}
    if(Array.isArray(actor)){for(const a of actor)character.draw(p,a,w/h,clockTime);}else character.draw(p,actor,w/h,clockTime);

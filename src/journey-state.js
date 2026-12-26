@@ -1,4 +1,4 @@
-import {fruitPositions} from './street-world.js?v=32';
+import {fruitPositions} from './street-world.js?v=33';
 // The story clock advances at narrative milestones, independently of reading time.
 export const freshJourney=()=>({version:1,teresa:'',nico:'',vision:'',ending:'',collecting:false,fruit:0,position:{x:0,z:-3,yaw:0,pitch:-.03}});
 export const completedStreet=s=>!!(s.teresa&&s.nico);
@@ -23,7 +23,7 @@ export function streetTargets(s){
   {id:'nico',label:'Nico',p:[-.85,1.25,14],range:2.5}
  ];
  if(s.collecting){for(const [i,[x,z]] of fruitPositions.entries())if(!(s.fruit&(1<<i)))a.push({id:'fruit'+i,label:'Arancia '+(i+1),p:[x,.18,z],range:1.55});}
- if(completedStreet(s))a.push({id:'vision',label:'L’orologio',p:[1.9,1.25,20],range:2.7},
-  {id:'sara',label:'Casa di Sara',p:[-2.9,1.25,27],range:2.8});
+ if(completedStreet(s))a.push({id:'vision',label:'L’orologio',p:[1.9,2.05,20],range:3.2},
+  {id:'sara',label:'Casa di Sara',p:[-2.9,1.25,27],range:4.1});
  return a.filter(t=>!(t.id==='teresa'&&(s.teresa||s.collecting))&&!(t.id==='nico'&&s.nico));
 }

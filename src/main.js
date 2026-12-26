@@ -1,7 +1,7 @@
-import {gameStore} from './game-store.js?v=32';
-import {mountStreet,streetSave,clearStreetSave} from './street-game.js?v=32';
-import {mountStudio} from './character-studio.js?v=32';
-import {mountChapter,chapterSave} from './chap1.js?v=32';
+import {gameStore} from './game-store.js?v=33';
+import {mountStreet,streetSave,clearStreetSave} from './street-game.js?v=33';
+import {mountStudio} from './character-studio.js?v=33';
+import {mountChapter,chapterSave} from './chap1.js?v=33';
 import {assets} from './assets.js?v=20';
 const root=document.querySelector('#app');
 let dispose=null,group='all',selected=-1,mode='home';

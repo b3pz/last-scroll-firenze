@@ -1,10 +1,11 @@
-import {gameStore} from './game-store.js?v=32';
-import {apartmentRenderer} from './chap1-render.js?v=32';
-import {stepStreet,streetCanStand} from './street-world.js?v=32';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=32';
-import {createLapoBody} from './lapo-body.js?v=32';
-import {createAudio} from './audio.js?v=32';
-import {freshJourney,completedStreet,journeyTime,applyChoice,endingFor,streetTargets} from './journey-state.js?v=32';
+import {directionHint,streetNext} from './guidance.js?v=33';
+import {gameStore} from './game-store.js?v=33';
+import {apartmentRenderer} from './chap1-render.js?v=33';
+import {stepStreet,streetCanStand} from './street-world.js?v=33';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=33';
+import {createLapoBody} from './lapo-body.js?v=33';
+import {createAudio} from './audio.js?v=33';
+import {freshJourney,completedStreet,journeyTime,applyChoice,endingFor,streetTargets} from './journey-state.js?v=33';
 const storage='vigilia-journey-v1';
 export function streetSave(){
  try{
@@ -26,12 +27,13 @@ export function mountStreet(root,{resume=false,onHome,onRestart}={}){
  <div class="street-snow" aria-hidden="true"></div><div class="chapter-vignette" aria-hidden="true"></div>
  <div class="chapter-markers"></div>
  <div class="chapter-hud"><div><small class="street-time"></small><strong>Lungarno</strong></div><button data-st="menu" aria-label="Menu">☰</button></div>
- <div class="chapter-objective" aria-live="polite"></div><div class="chapter-cross" aria-hidden="true">·</div>
+ <div class="chapter-objective" aria-live="polite"></div><div class="chapter-guide" aria-hidden="true"></div><div class="chapter-cross" aria-hidden="true">·</div>
  <div class="chapter-action"><button data-st="interact">Interagisci</button></div>
  <div class="chapter-keyhint">W A S D · movimento &nbsp; ↑ ↓ ← → · visuale &nbsp; Spazio · azione</div>
  <div class="chapter-controls"><button data-st="lock">Mouse</button><button data-st="sound">Suono</button><button data-st="help">Comandi</button></div>
  <div class="chapter-joystick" aria-label="Joystick movimento"><span></span></div><div class="chapter-dialog-host"></div></main>`;
  const main=root.querySelector('main'),canvas=root.querySelector('canvas'),host=root.querySelector('.chapter-dialog-host');
+ const guide=root.querySelector('.chapter-guide');
  const objective=root.querySelector('.chapter-objective'),clock=root.querySelector('.street-time'),markers=root.querySelector('.chapter-markers');
  const action=root.querySelector('[data-st="interact"]'),body=createLapoBody(main),stick=root.querySelector('.chapter-joystick');
  let renderer=null;try{renderer=apartmentRenderer(canvas,'/assets/','street');}catch(e){console.warn(e);}
@@ -127,6 +129,9 @@ export function mountStreet(root,{resume=false,onHome,onRestart}={}){
    const a=Math.hypot((q.x-w/2)/h,(q.y-h/2)/h);
    if(q.dist<=target.range&&a<.25&&a<score){best=target.id;score=a;}
   }
+  const next=streetNext(s,list,p);
+  if(next){const g=directionHint(p,next);guide.textContent=g.near?'Vicino · '+next.label:g.direction+' '+next.label+' · '+Math.ceil(g.distance)+' m';}
+  else guide.textContent='';
   selected=best;for(const [id,el] of labels)el.classList.toggle('active',id===best);
   action.disabled=!best;action.textContent=best?'Interagisci · '+list.find(t=>t.id===best).label:'Esplora il Lungarno';
  }
