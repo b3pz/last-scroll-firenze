@@ -1,8 +1,8 @@
-import {posts,phoneMarkup} from './phone.js?v=8';
-import {createWorld} from './world.js?v=8';
-import {story,chapters,getEnding} from './story.js?v=8';
-import {createAudio} from './audio.js?v=8';
-import {assets,sceneArt} from './assets.js?v=8';
+import {posts,phoneMarkup} from './phone.js?v=9';
+import {createWorld} from './world.js?v=9';
+import {story,chapters,getEnding} from './story.js?v=9';
+import {createAudio} from './audio.js?v=9';
+import {assets,sceneArt} from './assets.js?v=9';
 const sound=createAudio();
 const key='ultimo-scroll-v2';
 const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],visited:[],previous:''});

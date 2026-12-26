@@ -63,11 +63,13 @@ export function createRenderer(canvas,map,kind,wallPixels,floorPixels){
   if(!open(x,y+1))face([x,y+1],[x+1,y+1],.98);
  }
  const wallBuffer=buffer(walls),floorBuffer=buffer(floor),ceilingBuffer=buffer(ceiling);
- const wallTex=texture(wallPixels),floorTex=texture(floorPixels),spriteBuffer=gl.createBuffer();buffers.push(spriteBuffer);
+ const flipped=new Uint8Array(wallPixels.length);
+ for(let y=0;y<64;y++)flipped.set(wallPixels.subarray(y*256,(y+1)*256),(63-y)*256);
+ const wallTex=texture(flipped),floorTex=texture(floorPixels),spriteBuffer=gl.createBuffer();buffers.push(spriteBuffer);
 
  // Solid-color materials and three-dimensional furnishings.
  const materials={},decor={};
- const palette={wood:[111,66,38],gold:[236,178,78],green:[38,100,65],red:[153,43,38],cream:[225,199,151],dark:[54,40,33],glass:[102,148,171],light:[255,205,111]};
+ const palette={wood:[111,66,38],gold:[236,178,78],green:[38,100,65],red:[153,43,38],cream:[225,199,151],dark:[54,40,33],glass:[102,148,171],light:[255,205,111],water:[54,104,121],tile:[164,70,43]};
  for(const [name,rgb] of Object.entries(palette)){
   const pixels=new Uint8Array(64*64*4);
   for(let i=0;i<pixels.length;i+=4)pixels.set([...rgb,255],i);
@@ -111,7 +113,28 @@ export function createRenderer(canvas,map,kind,wallPixels,floorPixels){
    box('dark',x,y,0,.15,.15,2.1);box('gold',x,y,2.1,.42,.42,.08);
    box('light',x,y,2.18,.29,.29,.42);box('dark',x,y,2.6,.45,.45,.09);
   }
-  tree(13.4,6.5);
+  if(kind==='street'){
+   // The Arno and its stone parapet run along the right side of the Lungarno.
+   box('water',8,7,.015,14,1.95,.015);
+   for(let x=1.5;x<15;x+=.5){
+    box('cream',x,6.05,0,.51,.22,.52);
+    box('gold',x,6.65+(Math.sin(x*5)+1)*.38,.035,.20,.025,.008);
+   }
+   // A terracotta dome above the distant palazzi recalls Florence Cathedral.
+   box('cream',14.3,3.8,2.8,1.65,1.65,.5);
+   const cx=14.3,cy=3.8,out=decor.tile;
+   for(let ring=0;ring<5;ring++){
+    const r0=1-ring*.15,r1=1-(ring+1)*.15,z0=3.3+ring*.35,z1=z0+.35;
+    for(let j=0;j<12;j++){
+     const a=j*Math.PI/6,b=(j+1)*Math.PI/6;
+     quad(out,[cx+Math.cos(a)*r0,cy+Math.sin(a)*r0,z0],
+      [cx+Math.cos(b)*r0,cy+Math.sin(b)*r0,z0],
+      [cx+Math.cos(b)*r1,cy+Math.sin(b)*r1,z1],
+      [cx+Math.cos(a)*r1,cy+Math.sin(a)*r1,z1],.72+(j%3)*.10);
+    }
+   }
+   box('gold',cx,cy,5.05,.2,.2,.35);
+  }else tree(13.4,6.5);
   for(let x=2;x<15;x+=.45){
    const z=2.55-.18*Math.sin(x*1.6);
    box('gold',x,2.05,z,.075,.075,.1);

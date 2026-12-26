@@ -1,4 +1,4 @@
-import {createRenderer} from './renderer.js?v=8';
+import {createRenderer} from './renderer.js?v=9';
 // Grid-based first-person renderer with perspective, depth and solid walls.
 const maps={
  casa:[
@@ -9,7 +9,7 @@ const maps={
  '100000000001','100000000001','100000000001','100000000001','111111111111'],
  street:[
  '1111111111111111','1000000000000001','1011100111100001',
- '1000000000000001','1000000000000001','1000111000111001',
+ '1000000000000001','1000000000000001','1000000000000001',
  '1000000000000001','1000000000000001','1111111111111111'],
  futuro:[
  '1111111111111111','1000000000000001','1000000000000001',
@@ -18,7 +18,7 @@ const maps={
 };
 const locations={
  casa:{foto:[4.5,4.7],finestra:[8.5,1.8]},
- ricordo:{},street:{arance:[5.5,3.8],nico:[10.5,3.5],fiume:[13.5,2.1]},
+ ricordo:{},street:{arance:[5.5,3.8],nico:[10.5,3.5],fiume:[8.5,5.8]},
  futuro:{}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -80,7 +80,7 @@ export function createWorld(canvas,markers,scene,onAction,camera,customPoints=[]
  const obstacles=kind==='casa'||kind==='ricordo'
   ?[[4.5,4.7,.95,.55],[9.5,2.2,.65,.65],[9.4,5.5,.4,.8]]
   :[[4.5,2.2,.22,.22],[8.5,6.6,.22,.22],[13.5,3.1,.22,.22],[13.4,6.5,.65,.65]];
- const solid=(a,b)=>map[Math.floor(b)]?.[Math.floor(a)]!=='0'||
+ const solid=(a,b)=>((kind==='street')&&b>=6)||map[Math.floor(b)]?.[Math.floor(a)]!=='0'||
   obstacles.some(([x,y,w,d])=>Math.abs(a-x)<w&&Math.abs(b-y)<d);
  function advance(d){
   const nx=x+Math.cos(angle)*d,ny=y+Math.sin(angle)*d,r=.18;
