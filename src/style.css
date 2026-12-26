@@ -39,3 +39,8 @@
 @media(max-width:600px){.stage-art.sprite-sheet{height:30%}}
 .stage-art.sprite-sheet{filter:none}
 .gallery-sprite{width:min(100%,108px);max-height:none}
+/* Painted scenes fill the viewport without geometric overlays. */
+.world canvas{background:#192334}
+.world .marker{box-shadow:0 2px 12px #000a;background:#192433ef}
+.cover{background-image:var(--scene,url('/assets/scenes/casa.jpg'))}
+.nearby{padding:7px 12px;font-size:13px;pointer-events:auto}

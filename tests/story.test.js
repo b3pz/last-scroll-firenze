@@ -39,3 +39,12 @@ assert.equal(frameAt(0),0);
 assert.equal(walkPose(3.2).progress,1);
 assert.equal(walkPose(6).progress,0);
 console.log('OK: 6 sprite sheet e cicli di camminata verificati.');
+import {sceneRect,paintedScenes} from '../src/scenes.js';
+for(const path of Object.values(paintedScenes))await access(new URL('../public/assets/'+path,import.meta.url));
+for(const [w,h] of [[390,844],[1440,900],[1920,1080]]){
+ for(const pan of [-1,0,1])for(const zoom of [-.25,0,1]){
+  const r=sceneRect(w,h,1536,1024,zoom,pan,pan);
+  assert.ok(r.x<=.001&&r.y<=.001&&r.x+r.w>=w-.001&&r.y+r.h>=h-.001);
+ }
+}
+console.log('OK: fondali e inquadrature desktop/mobile verificati.');

@@ -1,9 +1,10 @@
-import {animatedArt,animationFiles} from './animation.js?v=11';
-import {posts,phoneMarkup} from './phone.js?v=11';
-import {createWorld} from './world.js?v=11';
-import {story,chapters,getEnding} from './story.js?v=11';
-import {createAudio} from './audio.js?v=11';
-import {assets,sceneArt} from './assets.js?v=11';
+import {animatedArt,animationFiles} from './animation.js?v=12';
+import {posts,phoneMarkup} from './phone.js?v=12';
+import {createWorld} from './painted-world.js?v=12';
+import {paintedScenes} from './scenes.js?v=12';
+import {story,chapters,getEnding} from './story.js?v=12';
+import {createAudio} from './audio.js?v=12';
+import {assets,sceneArt} from './assets.js?v=12';
 const sound=createAudio();
 const key='ultimo-scroll-v2';
 const fresh=()=>({node:'start',flags:[],trail:[],index:0,likes:[],visited:[],previous:''});
@@ -58,10 +59,10 @@ function render(){
  if(mode==='world'){
   root.innerHTML=`<main class="world"><canvas aria-label="Scena illustrata esplorabile"></canvas><div class="markers"></div>
   <div class="topbar"><div><small>${chapters[n.chapter]}</small><strong>${n.location}</strong></div><div class="controls"><button data-act="phone">▣ Telefono</button><button data-act="backStory">Torna alla storia</button></div></div>
-  <div class="bottom"><p>Trascina per guardarti intorno · WASD o frecce per muoverti</p><div class="distance" aria-label="Posizione nella scena">Avanzamento <progress max="1" value="${camera.distance}"></progress></div><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
+  <div class="bottom">${n.explore?.length?'<button class="secondary nearby" data-act="points">Punti della scena</button>':''}<p>Trascina per guardarti intorno · Avanti e indietro per avvicinarti</p><div class="distance" aria-label="Posizione nella scena">Avanzamento <progress max="1" value="${camera.distance}"></progress></div><div class="controls"><button data-act="left" aria-label="Guarda a sinistra">←</button><button data-act="right" aria-label="Guarda a destra">→</button><button data-act="forward">Avanti ↑</button><button data-act="back">Indietro ↓</button></div></div></main>`;
   world=createWorld(root.querySelector('canvas'),root.querySelector('.markers'),n.world||n.place||'casa',id=>{detail=id;render();},camera,n.explore);
   if(detail){
-   const el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');
+   const el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
    el.innerHTML=`<section class="panel"><small>OSSERVA</small><h2>${(n.explore||[]).find(p=>p[0]===detail)?.[3]||''}</h2><p>${n.details?.[detail]||''}</p><div class="choices">${detail==='nico'?'<button data-act="meetNico">Parla con Nico</button>':detail==='arance'?'<button data-act="meetTeresa">Parla con Teresa</button>':''}<button data-act="closeDetail">Continua a guardare</button></div></section>`;root.append(el);
   }
   mountPhone();return;
@@ -71,7 +72,7 @@ function render(){
   root.innerHTML=`<main class="cover" style="--scene:url('/assets/${game.previous==='endingCall'?'cena.jpg':'casa.png'}')"><div class="veil"></div><section class="panel centered"><small>FINALE</small><h2>${ending.title}</h2><p>${ending.text}</p><div class="choices"><button data-act="restart">Ricomincia</button><button class="secondary" data-act="rewind">Torna alla scelta</button></div></section></main>`;return;
  }
  const feed=null;
- root.innerHTML=`<main class="story" style="--scene:url('/assets/${n.place}.png')">
+ root.innerHTML=`<main class="story" style="--scene:url('/assets/${paintedScenes[n.place]||n.place+'.png'}')">
  <div class="storyshade"></div>
  ${sceneAnimations[game.node]?animatedArt(sceneAnimations[game.node],'stage-art'):sceneArt[game.node]?`<img class="stage-art ${sceneArt[game.node].startsWith('objects/')?'object-art':''}" src="/assets/${sceneArt[game.node]}" alt="" aria-hidden="true"/>`:''}
  <header class="chapter"><div><span>CAPITOLO ${n.chapter+1} / 5</span><strong>${chapters[n.chapter]}</strong></div><button data-act="phone" class="phone-trigger">▣ Telefono</button></header>
@@ -100,6 +101,12 @@ function action(a){
  if(a==='feedTab'||a==='chatTab'){phoneView=a==='feedTab'?'feed':'chat';render();root.querySelector('[data-act="'+a+'"]')?.focus();return;}
  if(a==='reply'){game.flags=[...new Set([...game.flags,'answered'])];save();render();root.querySelector('[data-act="closePhone"]')?.focus();return;}
 
+ if(a==='points'){
+  const n=story[game.node],el=document.createElement('div');el.className='overlay modal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.innerHTML=`<section class="panel"><h2>Punti della scena</h2><div class="choices">${(n.explore||[]).map(([id,,,label])=>`<button data-point="${id}">${label}</button>`).join('')}<button class="secondary" data-act="closePoints">Chiudi</button></div></section>`;
+  root.append(el);return;
+ }
+ if(a==='closePoints'){root.querySelector('.modal')?.remove();return;}
  if(a==='meetNico'){go('boy');return;}
  if(a==='meetTeresa'){go('teresa');return;}
  if(a==='gallery'){galleryFrom=mode;mode='gallery';selectedAsset=-1;render();return;}
@@ -140,6 +147,7 @@ window.addEventListener('pointercancel',releaseControl);
 window.addEventListener('blur',releaseControl);
 root.addEventListener('click',e=>{
  sound.unlock();
+ const point=e.target.closest('[data-point]');if(point){detail=point.dataset.point;render();return;}
  const asset=e.target.closest('[data-asset]');if(asset){selectedAsset=Number(asset.dataset.asset);render();return;}
  const choice=e.target.closest('[data-choice]');
  if(choice){const c=story[game.node].choices[Number(choice.dataset.choice)];if(c)go(c.to,c.flags);return;}
