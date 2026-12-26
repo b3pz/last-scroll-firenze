@@ -7,7 +7,7 @@ export function createLapoBody(parent){
  const layer=document.createElement('div');
  layer.className='lapo-viewmodel';
  layer.setAttribute('aria-hidden','true');
- layer.innerHTML='<img class="lapo-body" src="/assets/lapo/corpo.png?v=33" alt=""><img class="lapo-hand" src="/assets/lapo/mano.png?v=33" alt="">';
+ layer.innerHTML='<img class="lapo-body" src="/assets/lapo/corpo.png?v=34" alt=""><img class="lapo-hand" src="/assets/lapo/mano.png?v=34" alt="">';
  parent.append(layer);
  const body=layer.querySelector('.lapo-body'),hand=layer.querySelector('.lapo-hand');
  let animation=null,timer=0;

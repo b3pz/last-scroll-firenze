@@ -121,8 +121,8 @@ export function makeStreet(){
 // A distant painted skyline is placed on two planes beyond the playable area.
 export function streetSkyline(side=false){
  const pts=side?[[24,-3,-26],[24,-3,39],[24,19,39],[24,19,-26]]:
- [[3,-3,39],[24,-3,39],[24,17,39],[3,17,39]];
- const uv=[[0,1],[1,1],[1,0],[0,0]],out=[];
+ [[3,-3,39],[24,-3,39],[24,19,39],[3,19,39]];
+ const uv=side?[[1,1],[.25,1],[.25,0],[1,0]]:[[0,1],[.25,1],[.25,0],[0,0]],out=[];
  for(const i of [0,1,2,0,2,3])out.push(...pts[i],0,0,-1,1,1,1,7,...uv[i]);
  return new Float32Array(out);
 }

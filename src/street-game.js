@@ -1,11 +1,11 @@
-import {directionHint,streetNext} from './guidance.js?v=33';
-import {gameStore} from './game-store.js?v=33';
-import {apartmentRenderer} from './chap1-render.js?v=33';
-import {stepStreet,streetCanStand} from './street-world.js?v=33';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=33';
-import {createLapoBody} from './lapo-body.js?v=33';
-import {createAudio} from './audio.js?v=33';
-import {freshJourney,completedStreet,journeyTime,applyChoice,endingFor,streetTargets} from './journey-state.js?v=33';
+import {directionHint,streetNext} from './guidance.js?v=34';
+import {gameStore} from './game-store.js?v=34';
+import {apartmentRenderer} from './chap1-render.js?v=34';
+import {stepStreet,streetCanStand} from './street-world.js?v=34';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=34';
+import {createLapoBody} from './lapo-body.js?v=34';
+import {createAudio} from './audio.js?v=34';
+import {freshJourney,completedStreet,journeyTime,applyChoice,endingFor,streetTargets} from './journey-state.js?v=34';
 const storage='vigilia-journey-v1';
 export function streetSave(){
  try{

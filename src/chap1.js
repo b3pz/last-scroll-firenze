@@ -1,11 +1,11 @@
-import {directionHint} from './guidance.js?v=33';
-import {gameStore} from './game-store.js?v=33';
-import {mountCharacter} from './character-motion.js?v=33';
-import {createLapoBody} from './lapo-body.js?v=33';
-import {stepPlayer,canStand} from './chap1-world.js?v=33';
-import {apartmentRenderer} from './chap1-render.js?v=33';
-import {createAudio} from './audio.js?v=33';
-import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=33';
+import {directionHint} from './guidance.js?v=34';
+import {gameStore} from './game-store.js?v=34';
+import {mountCharacter} from './character-motion.js?v=34';
+import {createLapoBody} from './lapo-body.js?v=34';
+import {stepPlayer,canStand} from './chap1-world.js?v=34';
+import {apartmentRenderer} from './chap1-render.js?v=34';
+import {createAudio} from './audio.js?v=34';
+import {isActionKey,isGameKey,keyboardMotion,turnPlayer,selectionIndex} from './chap1-controls.js?v=34';
 const saveKey='vigilia-capitolo1-v1';
 const targets=[
  {id:'phone',label:'Telefono',p:[-1.22,.73,-.32],range:3.1},

@@ -1,4 +1,4 @@
-import {fruitPositions} from './street-world.js?v=33';
+import {fruitPositions} from './street-world.js?v=34';
 // The story clock advances at narrative milestones, independently of reading time.
 export const freshJourney=()=>({version:1,teresa:'',nico:'',vision:'',ending:'',collecting:false,fruit:0,position:{x:0,z:-3,yaw:0,pitch:-.03}});
 export const completedStreet=s=>!!(s.teresa&&s.nico);

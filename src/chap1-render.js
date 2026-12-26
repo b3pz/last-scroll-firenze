@@ -1,6 +1,6 @@
-import {makeStreet,streetSkyline,makeOrange,fruitPositions} from './street-world.js?v=33';
-import {spatialCharacter} from './spatial-character.js?v=33';
-import {makeApartment,pane,wallPane} from './chap1-world.js?v=33';
+import {makeStreet,streetSkyline,makeOrange,fruitPositions} from './street-world.js?v=34';
+import {spatialCharacter} from './spatial-character.js?v=34';
+import {makeApartment,pane,wallPane} from './chap1-world.js?v=34';
 export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
  if(!gl)return null;
@@ -43,6 +43,7 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  void main(){
   if(textured>.5){
    vec3 tex=texture2D(image,(U-.5)*crop+.5+texOffset).rgb;
+   if(outside>.5){tex=mix(vec3(.035,.065,.12),tex,smoothstep(0.,.16,U.y));}
    if(weather>.5){
     for(int layer=0;layer<2;layer++){
      float l=float(layer),density=24.+l*17.;
@@ -159,8 +160,8 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
  let dead=false;
  const windowPane=pane(1.65,1.93,3.87,2.68,2.02);
  const panes=outdoor?[
-  texture(assetBase+'street/skyline.jpg?v=33',streetSkyline(true),3),
-  texture(assetBase+'street/skyline.jpg?v=33',streetSkyline(false),1.05)
+  texture(assetBase+'street/skyline.jpg?v=34',streetSkyline(true),3),
+  texture(assetBase+'street/skyline.jpg?v=34',streetSkyline(false),3)
  ]:[
   texture(assetBase+'feed/ponte.jpg',windowPane,2.68/2.02),
   texture(assetBase+'scenes/cucina.jpg',pane(-.45,1.34,3.292,.40,.48)),
@@ -179,8 +180,8 @@ export function apartmentRenderer(canvas,assetBase='/assets/',scene='home'){
    gl.activeTexture(gl.TEXTURE0);api.onReady?.();};img.src=url;
   gl.activeTexture(gl.TEXTURE0);
  }
- if(outdoor)panes[1].offset=[-.325,0];
- tile(assetBase+'street/paving.jpg?v=33',1);tile(assetBase+'street/plaster.jpg?v=33',2);
+
+ tile(assetBase+'street/paving.jpg?v=34',1);tile(assetBase+'street/plaster.jpg?v=34',2);
  function draw(item){
   gl.bindBuffer(gl.ARRAY_BUFFER,item.b);
   for(const [name,size,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36],['uv',2,40]]){
